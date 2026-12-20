@@ -1,0 +1,153 @@
+name: TGDrive
+options:
+  bundleIdPrefix: com.tgdrive
+  deploymentTarget:
+    iOS: "16.0"
+  xcodeVersion: "16.4"
+  generateEmptyDirectories: true
+  createIntermediateGroups: true
+
+packages:
+  TGDriveKit:
+    path: Packages/TGDriveKit
+
+settings:
+  base:
+    IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    CODE_SIGNING_ALLOWED: "NO"
+    CODE_SIGNING_REQUIRED: "NO"
+    CODE_SIGN_IDENTITY: ""
+    DEVELOPMENT_TEAM: ""
+    PROVISIONING_PROFILE_SPECIFIER: ""
+    ENABLE_USER_SCRIPT_SANDBOXING: "NO"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: "NO"
+
+targets:
+  TGDrive:
+    type: application
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: TGDriveApp
+    info:
+      path: TGDriveApp/Info.plist
+      properties:
+        CFBundleDisplayName: TGDrive
+        CFBundleName: TGDrive
+        CFBundleExecutable: "$(EXECUTABLE_NAME)"
+        CFBundlePackageType: "APPL"
+        CFBundleIdentifier: com.tgdrive.ios
+        CFBundleShortVersionString: "1.0.0"
+        CFBundleVersion: "1"
+        LSRequiresIPhoneOS: true
+        MinimumOSVersion: "16.0"
+        NSPhotoLibraryUsageDescription: "TGDrive needs access to your photo library to back up original photos and videos without compression and to restore downloaded originals back to Photos."
+        NSPhotoLibraryAddUsageDescription: "TGDrive needs permission to save restored original photos and videos from your Telegram cloud into Photos."
+        NSLocalNetworkUsageDescription: "TGDrive uses a strictly local loopback (127.0.0.1) proxy when proxy mode is enabled to route only TGDrive's Telegram MTProto traffic."
+        BGTaskSchedulerPermittedIdentifiers:
+          - com.tgdrive.ios.sync
+        UIBackgroundModes:
+          - processing
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        ITSAppUsesNonExemptEncryption: true
+    settings:
+      base:
+        PRODUCT_NAME: TGDrive
+        PRODUCT_BUNDLE_IDENTIFIER: com.tgdrive.ios
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        CODE_SIGNING_ALLOWED: "NO"
+        CODE_SIGNING_REQUIRED: "NO"
+        CODE_SIGN_IDENTITY: ""
+        DEVELOPMENT_TEAM: ""
+        PROVISIONING_PROFILE_SPECIFIER: ""
+        LD_RUNPATH_SEARCH_PATHS:
+          - "$(inherited)"
+          - "@executable_path/Frameworks"
+    dependencies:
+      - package: TGDriveKit
+        product: TGDriveModels
+      - package: TGDriveKit
+        product: StorageManager
+      - package: TGDriveKit
+        product: MetadataDatabase
+      - package: TGDriveKit
+        product: EncryptionManager
+      - package: TGDriveKit
+        product: ArchiveManager
+      - package: TGDriveKit
+        product: ProxyManager
+      - package: TGDriveKit
+        product: TelegramClient
+      - package: TGDriveKit
+        product: Authentication
+      - package: TGDriveKit
+        product: CloudDiscovery
+      - package: TGDriveKit
+        product: CloudManager
+      - package: TGDriveKit
+        product: PhotoLibrary
+      - package: TGDriveKit
+        product: UploadManager
+      - package: TGDriveKit
+        product: DownloadManager
+      - package: TGDriveKit
+        product: SyncEngine
+      - package: TGDriveKit
+        product: RecoveryManager
+      - package: TGDriveKit
+        product: Settings
+      - package: TGDriveKit
+        product: UI
+    scheme:
+      testTargets:
+        - TGDriveTests
+
+  TGDriveTests:
+    type: bundle.unit-test
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: TGDriveTests
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.tgdrive.ios.tests
+        GENERATE_INFOPLIST_FILE: "YES"
+        CODE_SIGNING_ALLOWED: "NO"
+        CODE_SIGNING_REQUIRED: "NO"
+        CODE_SIGN_IDENTITY: ""
+        DEVELOPMENT_TEAM: ""
+    dependencies:
+      - package: TGDriveKit
+        product: TGDriveModels
+      - package: TGDriveKit
+        product: StorageManager
+      - package: TGDriveKit
+        product: MetadataDatabase
+      - package: TGDriveKit
+        product: EncryptionManager
+      - package: TGDriveKit
+        product: ArchiveManager
+      - package: TGDriveKit
+        product: ProxyManager
+      - package: TGDriveKit
+        product: CloudDiscovery
+      - package: TGDriveKit
+        product: TelegramClient
+      - package: TGDriveKit
+        product: Settings

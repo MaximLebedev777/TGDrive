@@ -1,0 +1,29 @@
+# Xcode / Swift
+.build/
+.swiftpm/
+DerivedData/
+*.xcodeproj/
+!TGDrive.xcodeproj/
+*.xcworkspace/
+xcuserdata/
+*.xcuserstate
+*.moved-aside
+*.deriveddata
+*.hmap
+*.ipa
+*.dSYM.zip
+*.dSYM
+build/
+build-artifacts/
+
+# Signing & Secrets (NEVER commit signing assets or credentials)
+*.cer
+*.p12
+*.mobileprovision
+*.provisionprofile
+*.key
+.env
+
+# OS
+.DS_Store
+Thumbs.db
