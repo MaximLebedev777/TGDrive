@@ -7,10 +7,39 @@ private var SQLITE_TRANSIENT: sqlite3_destructor_type? {
     unsafeBitCast(-1, to: sqlite3_destructor_type.self)
 }
 
+private final class SQLiteConnectionBox: @unchecked Sendable {
+    private let lock = NSLock()
+    private var pointer: OpaquePointer?
+
+    init(_ pointer: OpaquePointer) {
+        self.pointer = pointer
+    }
+
+    var raw: OpaquePointer? {
+        lock.lock()
+        defer { lock.unlock() }
+        return pointer
+    }
+
+    func close() {
+        lock.lock()
+        let ptr = pointer
+        pointer = nil
+        lock.unlock()
+        if let ptr {
+            sqlite3_close_v2(ptr)
+        }
+    }
+
+    deinit {
+        close()
+    }
+}
+
 /// Actor-isolated SQLite3 metadata store compatible with iOS 16.0+.
 /// Stores cloud channel binding, synced items, multi-part manifests, and persistent sync queue.
 public actor SQLiteMetadataDatabase {
-    private var db: OpaquePointer?
+    private let connectionBox: SQLiteConnectionBox
     public let databaseURL: URL
     private let encoder: JSONEncoder
     private let decoder: JSONDecoder
@@ -35,7 +64,7 @@ public actor SQLiteMetadataDatabase {
             if let connection { sqlite3_close(connection) }
             throw TGDriveError.databaseError(errMsg)
         }
-        self.db = connection
+        self.connectionBox = SQLiteConnectionBox(connection)
 
         try? FileManager.default.setAttributes(
             [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication],
@@ -45,17 +74,8 @@ public actor SQLiteMetadataDatabase {
         try Self.bootstrapSchema(db: connection)
     }
 
-    deinit {
-        if let db {
-            sqlite3_close_v2(db)
-        }
-    }
-
     public func close() {
-        if let db {
-            sqlite3_close_v2(db)
-            self.db = nil
-        }
+        connectionBox.close()
     }
 
     // MARK: - Schema Setup
@@ -655,7 +675,7 @@ public actor SQLiteMetadataDatabase {
     // MARK: - SQLite C API Helpers
 
     private func requireDB() throws -> OpaquePointer {
-        guard let db else {
+        guard let db = connectionBox.raw else {
             throw TGDriveError.databaseError("Database connection is closed")
         }
         return db
