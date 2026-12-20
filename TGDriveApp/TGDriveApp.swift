@@ -3,6 +3,11 @@ import SwiftUI
 import TGDriveModels
 import UI
 
+private final class BGProcessingTaskBox: @unchecked Sendable {
+    let raw: BGProcessingTask
+    init(_ raw: BGProcessingTask) { self.raw = raw }
+}
+
 @main
 struct TGDriveApp: App {
     private static let backgroundSyncTaskIdentifier = "com.tgdrive.ios.sync"
@@ -28,7 +33,7 @@ struct TGDriveApp: App {
         }
     }
 
-    private static func registerBackgroundTasks() {
+    private nonisolated static func registerBackgroundTasks() {
         BGTaskScheduler.shared.register(
             forTaskWithIdentifier: backgroundSyncTaskIdentifier,
             using: nil
@@ -37,26 +42,26 @@ struct TGDriveApp: App {
                 task.setTaskCompleted(success: false)
                 return
             }
-            Self.handleProcessingTask(processingTask)
+            Self.handleProcessingTask(BGProcessingTaskBox(processingTask))
         }
     }
 
-    private static func handleProcessingTask(_ task: BGProcessingTask) {
+    private nonisolated static func handleProcessingTask(_ taskBox: BGProcessingTaskBox) {
         let worker = Task { @MainActor in
             await BackgroundTaskBridge.shared.runBackgroundSync()
         }
 
-        task.expirationHandler = {
+        taskBox.raw.expirationHandler = {
             worker.cancel()
         }
 
         Task {
             await worker.value
-            task.setTaskCompleted(success: !worker.isCancelled)
+            taskBox.raw.setTaskCompleted(success: !worker.isCancelled)
         }
     }
 
-    private static func scheduleBackgroundSyncIfNeeded() {
+    private nonisolated static func scheduleBackgroundSyncIfNeeded() {
         let request = BGProcessingTaskRequest(identifier: backgroundSyncTaskIdentifier)
         request.requiresNetworkConnectivity = true
         request.requiresExternalPower = false

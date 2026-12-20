@@ -145,12 +145,12 @@ public protocol TelegramClientProtocol: Sendable {
     func startSession(
         credentials: TelegramAPICredentials,
         accountKey: String,
-        proxyConfig: ProxyConfiguration,
+        proxyConfig: TGProxyConfiguration,
         proxyEndpoint: LocalTGWSProxyServer.EndpointInfo?
     ) async throws
 
     func applyProxyTransport(
-        proxyConfig: ProxyConfiguration,
+        proxyConfig: TGProxyConfiguration,
         endpoint: LocalTGWSProxyServer.EndpointInfo?
     ) async throws
 

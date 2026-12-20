@@ -2,6 +2,16 @@ import Foundation
 @preconcurrency import Network
 import TGDriveModels
 
+private final class NWListenerBox: @unchecked Sendable {
+    let raw: NWListener
+    init(_ raw: NWListener) { self.raw = raw }
+}
+
+private final class NWConnectionBox: @unchecked Sendable {
+    let raw: NWConnection
+    init(_ raw: NWConnection) { self.raw = raw }
+}
+
 /// In-process native iOS implementation of `Flowseal/tg-ws-proxy`.
 ///
 /// Key architectural properties:
@@ -17,7 +27,7 @@ public actor LocalTGWSProxyServer {
         public let secretHex: String
     }
 
-    private var listener: NWListener?
+    private var listenerBox: NWListenerBox?
     private let listenerQueue = DispatchQueue(label: "com.tgdrive.proxy.listener")
     private var secretHex: String
     private var secretBytes: Data
@@ -53,11 +63,11 @@ public actor LocalTGWSProxyServer {
     }
 
     public func currentEndpoint() -> EndpointInfo? {
-        guard listener != nil, activePort > 0 else { return nil }
+        guard listenerBox != nil, activePort > 0 else { return nil }
         return EndpointInfo(host: "127.0.0.1", port: activePort, secretHex: secretHex)
     }
 
-    public func start(configuration: ProxyConfiguration) async throws -> EndpointInfo {
+    public func start(configuration: TGProxyConfiguration) async throws -> EndpointInfo {
         stop()
 
         self.customWorkerDomain = configuration.customWorkerDomain
@@ -101,15 +111,15 @@ public actor LocalTGWSProxyServer {
             task.cancel()
         }
         connectionTasks.removeAll()
-        listener?.cancel()
-        listener = nil
+        listenerBox?.raw.cancel()
+        listenerBox = nil
         activePort = 0
         activeConnections = 0
         stateContinuation?.yield(.disabled)
     }
 
     public func currentRuntimeState() -> ProxyRuntimeState {
-        guard listener != nil, activePort > 0 else { return .disabled }
+        guard listenerBox != nil, activePort > 0 else { return .disabled }
         return .running(
             host: "127.0.0.1",
             port: activePort,
@@ -134,24 +144,26 @@ public actor LocalTGWSProxyServer {
         params.requiredLocalEndpoint = .hostPort(host: .ipv4(.loopback), port: portSpec)
 
         let newListener = try NWListener(using: params)
-        self.listener = newListener
+        let boxedListener = NWListenerBox(newListener)
+        self.listenerBox = boxedListener
 
         newListener.newConnectionHandler = { [weak self] connection in
             guard let self else {
                 connection.cancel()
                 return
             }
+            let connBox = NWConnectionBox(connection)
             Task {
-                await self.handleIncomingClient(connection)
+                await self.handleIncomingClient(connBox)
             }
         }
 
         return try await withCheckedThrowingContinuation { continuation in
             let resumed = ListenerResumeGuard()
-            newListener.stateUpdateHandler = { [weak self] state in
+            boxedListener.raw.stateUpdateHandler = { [weak self] state in
                 switch state {
                 case .ready:
-                    let actualPort = newListener.port?.rawValue ?? preferredPort
+                    let actualPort = boxedListener.raw.port?.rawValue ?? preferredPort
                     if resumed.tryResume() {
                         continuation.resume(returning: actualPort)
                     }
@@ -169,20 +181,20 @@ public actor LocalTGWSProxyServer {
                     break
                 }
             }
-            newListener.start(queue: listenerQueue)
+            boxedListener.raw.start(queue: listenerQueue)
         }
     }
 
     private func handleListenerFailure(_ message: String) {
-        listener?.cancel()
-        listener = nil
+        listenerBox?.raw.cancel()
+        listenerBox = nil
         activePort = 0
         stateContinuation?.yield(.failed(message))
     }
 
     // MARK: - Per-Connection MTProto -> WebSocket Tunnel
 
-    private func handleIncomingClient(_ clientConn: NWConnection) {
+    private func handleIncomingClient(_ connBox: NWConnectionBox) {
         let id = UUID()
         let currentSecret = self.secretBytes
         let workerDomain = self.customWorkerDomain
@@ -193,17 +205,17 @@ public actor LocalTGWSProxyServer {
 
         let task = Task { [weak self] in
             defer {
-                clientConn.cancel()
+                connBox.raw.cancel()
                 if let self {
                     Task { await self.connectionEnded(id: id) }
                 }
             }
 
             let connQueue = DispatchQueue(label: "com.tgdrive.proxy.client.\(id.uuidString)")
-            clientConn.start(queue: connQueue)
+            connBox.raw.start(queue: connQueue)
 
             do {
-                let handshake = try await Self.readExactFromClient(clientConn, count: MTProtoObfuscated2.handshakeLength)
+                let handshake = try await Self.readExactFromClient(connBox, count: MTProtoObfuscated2.handshakeLength)
                 guard let parsed = MTProtoObfuscated2.parseClientHandshake(
                     handshake: handshake,
                     secret: currentSecret,
@@ -243,7 +255,7 @@ public actor LocalTGWSProxyServer {
                     // Uplink: TDLib local TCP -> decrypt(secret) -> encrypt(relay) -> split -> WSS binary frame
                     group.addTask {
                         while !Task.isCancelled {
-                            let chunk = try await Self.readChunkFromClient(clientConn)
+                            let chunk = try await Self.readChunkFromClient(connBox)
                             if chunk.isEmpty {
                                 for tail in splitter.flush() {
                                     try await ws.sendBinary(tail)
@@ -271,7 +283,7 @@ public actor LocalTGWSProxyServer {
                             guard !wsData.isEmpty else { continue }
                             let plain = try crypto.telegramDecrypt.update(wsData)
                             let reencrypted = try crypto.clientEncrypt.update(plain)
-                            try await Self.writeToClient(clientConn, data: reencrypted)
+                            try await Self.writeToClient(connBox, data: reencrypted)
                             if let self {
                                 await self.recordTraffic(up: 0, down: Int64(wsData.count))
                             }
@@ -337,7 +349,7 @@ public actor LocalTGWSProxyServer {
     private func connectionEnded(id: UUID) {
         connectionTasks.removeValue(forKey: id)
         activeConnections = max(0, activeConnections - 1)
-        if listener != nil && activePort > 0 {
+        if listenerBox != nil && activePort > 0 {
             publishRunningState()
         }
     }
@@ -354,12 +366,12 @@ public actor LocalTGWSProxyServer {
 
     // MARK: - Local Loopback NWConnection Async Helpers
 
-    private static func readExactFromClient(_ conn: NWConnection, count: Int) async throws -> Data {
+    private static func readExactFromClient(_ connBox: NWConnectionBox, count: Int) async throws -> Data {
         var buffer = Data()
         buffer.reserveCapacity(count)
         while buffer.count < count {
             let remaining = count - buffer.count
-            let chunk = try await readChunkFromClient(conn, maxLength: remaining)
+            let chunk = try await readChunkFromClient(connBox, maxLength: remaining)
             guard !chunk.isEmpty else {
                 throw TGDriveError.proxyRequiredButUnavailable("Local client closed before handshake completed")
             }
@@ -368,9 +380,9 @@ public actor LocalTGWSProxyServer {
         return buffer
     }
 
-    private static func readChunkFromClient(_ conn: NWConnection, maxLength: Int = 65_536) async throws -> Data {
+    private static func readChunkFromClient(_ connBox: NWConnectionBox, maxLength: Int = 65_536) async throws -> Data {
         try await withCheckedThrowingContinuation { continuation in
-            conn.receive(minimumIncompleteLength: 1, maximumLength: maxLength) { data, _, isComplete, error in
+            connBox.raw.receive(minimumIncompleteLength: 1, maximumLength: maxLength) { data, _, isComplete, error in
                 if let error {
                     continuation.resume(throwing: error)
                 } else if let data, !data.isEmpty {
@@ -384,9 +396,9 @@ public actor LocalTGWSProxyServer {
         }
     }
 
-    private static func writeToClient(_ conn: NWConnection, data: Data) async throws {
+    private static func writeToClient(_ connBox: NWConnectionBox, data: Data) async throws {
         try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Swift.Error>) in
-            conn.send(content: data, completion: .contentProcessed { error in
+            connBox.raw.send(content: data, completion: .contentProcessed { error in
                 if let error {
                     continuation.resume(throwing: error)
                 } else {

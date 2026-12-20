@@ -61,7 +61,7 @@ jobs:
       - name: Run unit tests on iOS Simulator
         run: |
           set -euo pipefail
-          SIM_UDID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; devs=[d["udid"] for r,ds in sorted(json.load(sys.stdin)["devices"].items(),reverse=True) if "iOS" in r for d in ds if d.get("isAvailable") and "iPhone" in d.get("name","")]; print(devs[0])')
+          SIM_UDID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; data=json.load(sys.stdin)["devices"]; pick=lambda p:[d["udid"] for r,ds in sorted(data.items(),reverse=True) if p in r for d in ds if d.get("isAvailable") and "iPhone" in d.get("name","")]; devs=pick("iOS-18") or pick("iOS-17") or pick("iOS"); print(devs[0])')
           echo "Selected iOS Simulator UDID: ${SIM_UDID}"
           set -o pipefail
           xcodebuild test \

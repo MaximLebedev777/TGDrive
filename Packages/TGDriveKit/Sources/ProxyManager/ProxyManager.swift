@@ -7,7 +7,7 @@ import TGDriveModels
 /// TelegramClient whenever transport configuration changes.
 @MainActor
 public final class ProxyManager: ObservableObject {
-    @Published public private(set) var configuration: ProxyConfiguration
+    @Published public private(set) var configuration: TGProxyConfiguration
     @Published public private(set) var runtimeState: ProxyRuntimeState = .disabled
     @Published public private(set) var lastErrorMessage: String?
 
@@ -15,14 +15,14 @@ public final class ProxyManager: ObservableObject {
     private let stateObservationBox = CancellableTaskBox()
     private let defaultsKey = "tgdrive.proxy.configuration.v1"
 
-    public var onTransportChanged: (@Sendable (ProxyConfiguration, LocalTGWSProxyServer.EndpointInfo?) async -> Void)?
+    public var onTransportChanged: (@Sendable (TGProxyConfiguration, LocalTGWSProxyServer.EndpointInfo?) async -> Void)?
 
     public init(secretHex: String? = nil) {
         if let data = UserDefaults.standard.data(forKey: defaultsKey),
-           let decoded = try? JSONDecoder().decode(ProxyConfiguration.self, from: data) {
+           let decoded = try? JSONDecoder().decode(TGProxyConfiguration.self, from: data) {
             self.configuration = decoded
         } else {
-            self.configuration = ProxyConfiguration()
+            self.configuration = TGProxyConfiguration()
         }
         self.server = LocalTGWSProxyServer(secretHex: secretHex)
 
@@ -130,7 +130,7 @@ public final class ProxyManager: ObservableObject {
         }
     }
 
-    private func save(_ config: ProxyConfiguration) {
+    private func save(_ config: TGProxyConfiguration) {
         self.configuration = config
         if let data = try? JSONEncoder().encode(config) {
             UserDefaults.standard.set(data, forKey: defaultsKey)

@@ -632,7 +632,7 @@ public struct FreeSpaceCandidate: Sendable, Equatable, Identifiable {
 
 // MARK: - Proxy Models
 
-public struct ProxyConfiguration: Sendable, Codable, Equatable {
+public struct TGProxyConfiguration: Sendable, Codable, Equatable {
     public var isEnabled: Bool
     public var localPort: UInt16
     public var customWorkerDomain: String
