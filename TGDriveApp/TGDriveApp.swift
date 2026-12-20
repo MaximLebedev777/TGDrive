@@ -10,7 +10,7 @@ private final class BGProcessingTaskBox: @unchecked Sendable {
 
 @main
 struct TGDriveApp: App {
-    private static let backgroundSyncTaskIdentifier = "com.tgdrive.ios.sync"
+    private nonisolated static let backgroundSyncTaskIdentifier = "com.tgdrive.ios.sync"
 
     @StateObject private var container = TGDriveAppContainer()
     @Environment(\.scenePhase) private var scenePhase
