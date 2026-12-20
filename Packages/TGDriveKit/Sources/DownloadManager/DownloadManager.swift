@@ -39,7 +39,7 @@ public actor DownloadManager {
     ) async throws -> (restoredFileURL: URL, cleanupDirectory: URL) {
         let orderedParts = item.parts.sorted { $0.partIndex < $1.partIndex }
         guard !orderedParts.isEmpty, orderedParts.count == item.partCount else {
-            throw TGDriveError.downloadFailed("Неполный список частей в метаданных объекта (\(orderedParts.count)/\(item.partCount)).")
+            throw TGDriveError.downloadFailed(TGL10n.tr("error.incomplete_parts", Int64(orderedParts.count), Int64(item.partCount)))
         }
 
         // Check device storage before downloading (need room for downloaded parts + restored original)
@@ -61,7 +61,7 @@ public actor DownloadManager {
                 let span = 0.70 / Double(totalParts)
 
                 onProgress?(RestoreProgressUpdate(
-                    stage: "Скачивание части \(part.partIndex)/\(totalParts)…",
+                    stage: TGL10n.tr("download.stage.downloading_part", Int64(part.partIndex), Int64(totalParts)),
                     fraction: baseFrac
                 ))
 
@@ -71,7 +71,7 @@ public actor DownloadManager {
                     progress: { downloaded, total in
                         let ratio = total > 0 ? Double(downloaded) / Double(total) : 0
                         onProgress?(RestoreProgressUpdate(
-                            stage: "Скачивание части \(part.partIndex)/\(totalParts)…",
+                            stage: TGL10n.tr("download.stage.downloading_part", Int64(part.partIndex), Int64(totalParts)),
                             fraction: baseFrac + span * 0.75 * ratio
                         ))
                     }
@@ -79,7 +79,7 @@ public actor DownloadManager {
 
                 // Step 1: Verify exact SHA-256 of the downloaded Telegram document BEFORE decrypting/unpacking!
                 onProgress?(RestoreProgressUpdate(
-                    stage: "Проверка SHA-256 части \(part.partIndex)/\(totalParts)…",
+                    stage: TGL10n.tr("download.stage.verifying_part", Int64(part.partIndex), Int64(totalParts)),
                     fraction: baseFrac + span * 0.78
                 ))
                 let downloadedSHA = try StreamingHasher.sha256Hex(ofFileAt: tdLocalURL)
@@ -93,7 +93,7 @@ public actor DownloadManager {
                 // Step 2: Decrypt if encrypted
                 if item.isEncrypted {
                     onProgress?(RestoreProgressUpdate(
-                        stage: "Расшифровка AES-256-GCM (\(part.partIndex)/\(totalParts))…",
+                        stage: TGL10n.tr("download.stage.decrypting_aes_part", Int64(part.partIndex), Int64(totalParts)),
                         fraction: baseFrac + span * 0.82
                     ))
                     let decryptedName = String(format: "part_%03d.dec", part.partIndex)
@@ -105,7 +105,7 @@ public actor DownloadManager {
                         progress: { done, total in
                             let ratio = total > 0 ? Double(done) / Double(total) : 0
                             onProgress?(RestoreProgressUpdate(
-                                stage: "Расшифровка части \(part.partIndex)/\(totalParts)…",
+                                stage: TGL10n.tr("download.stage.decrypting_part", Int64(part.partIndex), Int64(totalParts)),
                                 fraction: baseFrac + span * (0.82 + 0.18 * ratio)
                             ))
                         }
@@ -132,7 +132,7 @@ public actor DownloadManager {
 
             // Step 3: Reassemble & extract ZIP64 archive (if archived), or finalize single original file
             if item.isArchived {
-                onProgress?(RestoreProgressUpdate(stage: "Сборка и распаковка ZIP64…", fraction: 0.72))
+                onProgress?(RestoreProgressUpdate(stage: TGL10n.tr("download.stage.extracting_zip"), fraction: 0.72))
                 let extractDir = workDir.appendingPathComponent("extracted", isDirectory: true)
                 let (extractedURL, _, _) = try ZIP64StreamArchiver.extractFromVolumes(
                     volumeURLs: plaintextPartURLs,
@@ -141,7 +141,7 @@ public actor DownloadManager {
                     progress: { done, total in
                         let ratio = total > 0 ? Double(done) / Double(total) : 0
                         onProgress?(RestoreProgressUpdate(
-                            stage: "Распаковка видео и проверка SHA-256…",
+                            stage: TGL10n.tr("download.stage.extracting_verify"),
                             fraction: 0.72 + 0.25 * ratio
                         ))
                     }
@@ -150,13 +150,13 @@ public actor DownloadManager {
                 for url in plaintextPartURLs {
                     SecureFileDeleter.delete(at: url)
                 }
-                onProgress?(RestoreProgressUpdate(stage: "Готово к сохранению", fraction: 0.98))
+                onProgress?(RestoreProgressUpdate(stage: TGL10n.tr("download.stage.ready_to_save"), fraction: 0.98))
                 return (extractedURL, workDir)
             } else {
                 guard let singleURL = plaintextPartURLs.first else {
-                    throw TGDriveError.downloadFailed("Не удалось восстановить файл")
+                    throw TGDriveError.downloadFailed(TGL10n.tr("error.restore_failed"))
                 }
-                onProgress?(RestoreProgressUpdate(stage: "Финальная проверка SHA-256…", fraction: 0.85))
+                onProgress?(RestoreProgressUpdate(stage: TGL10n.tr("download.stage.final_hash"), fraction: 0.85))
                 let finalSHA = try StreamingHasher.sha256Hex(ofFileAt: singleURL)
                 guard finalSHA.lowercased() == item.originalSHA256.lowercased() else {
                     throw TGDriveError.integrityCheckFailed(
@@ -173,7 +173,7 @@ public actor DownloadManager {
                     }
                     try FileManager.default.moveItem(at: singleURL, to: finalURL)
                 }
-                onProgress?(RestoreProgressUpdate(stage: "Готово к сохранению", fraction: 0.98))
+                onProgress?(RestoreProgressUpdate(stage: TGL10n.tr("download.stage.ready_to_save"), fraction: 0.98))
                 return (finalURL, workDir)
             }
         } catch {

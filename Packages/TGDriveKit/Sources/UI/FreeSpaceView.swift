@@ -30,9 +30,9 @@ public struct FreeSpaceView: View {
                         .font(.title3)
                         .foregroundStyle(.green)
                     VStack(alignment: .leading, spacing: 3) {
-                        Text("Безопасная очистка памяти iPhone")
+                        Text(TGL10n.tr("freespace.safety_title"))
                             .font(.subheadline.weight(.semibold))
-                        Text("Удаляются только локальные копии из Photos, чьи оригиналы и все части подтверждены в вашем Telegram-канале TGDrive. Файлы в Telegram не удаляются.")
+                        Text(TGL10n.tr("freespace.safety_desc"))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -71,9 +71,9 @@ public struct FreeSpaceView: View {
                         Spacer()
                         ProgressView(value: recoveryManager.freeSpaceScanProgress)
                             .padding(.horizontal, 40)
-                        Text("Проверка целостности объектов в Telegram…")
+                        Text(TGL10n.tr("freespace.scanning_title"))
                             .font(.headline)
-                        Text("Убеждаемся, что оригиналы, manifest и все части доступны в облаке.")
+                        Text(TGL10n.tr("freespace.scanning_subtitle"))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.center)
@@ -84,9 +84,9 @@ public struct FreeSpaceView: View {
                     ScrollView {
                         TGEmptyStateView(
                             systemImage: "checkmark.circle",
-                            title: "Нет объектов для очистки",
-                            subtitle: "Все синхронизированные файлы либо уже удалены локально, либо ещё ожидают полной проверки в облаке.",
-                            actionTitle: "Проверить снова",
+                            title: TGL10n.tr("freespace.empty_title"),
+                            subtitle: TGL10n.tr("freespace.empty_subtitle"),
+                            actionTitle: TGL10n.tr("freespace.rescan"),
                             action: {
                                 Task { await runScan() }
                             }
@@ -97,14 +97,14 @@ public struct FreeSpaceView: View {
                         Section {
                             HStack {
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text("Можно освободить")
+                                    Text(TGL10n.tr("freespace.reclaimable_label"))
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
                                     Text(ByteFormatting.string(from: selectedReclaimableBytes))
                                         .font(.title2.weight(.bold).monospacedDigit())
                                 }
                                 Spacer()
-                                Button(allSelected ? "Снять все" : "Выбрать все") {
+                                Button(allSelected ? TGL10n.tr("freespace.deselect_all") : TGL10n.tr("freespace.select_all")) {
                                     if allSelected {
                                         selectedIds.removeAll()
                                     } else {
@@ -116,7 +116,7 @@ public struct FreeSpaceView: View {
                             .padding(.vertical, 4)
                         }
 
-                        Section("Подтверждённые объекты (\(recoveryManager.freeSpaceCandidates.count))") {
+                        Section(TGL10n.tr("freespace.verified_section", Int64(recoveryManager.freeSpaceCandidates.count))) {
                             ForEach(recoveryManager.freeSpaceCandidates) { candidate in
                                 Button {
                                     toggleSelection(candidate.id)
@@ -136,7 +136,7 @@ public struct FreeSpaceView: View {
                                                 Text("·")
                                                 Text(ByteFormatting.string(from: candidate.estimatedReclaimableBytes))
                                                 if candidate.item.partCount > 1 {
-                                                    Text("· \(candidate.item.partCount) ч. проверены")
+                                                    Text(TGL10n.tr("freespace.parts_verified", Int64(candidate.item.partCount)))
                                                 }
                                             }
                                             .font(.caption)
@@ -160,7 +160,7 @@ public struct FreeSpaceView: View {
                         } label: {
                             HStack {
                                 if isDeleting { ProgressView().tint(.white) }
-                                Text("Удалить локальные копии (\(selectedIds.count))")
+                                Text(TGL10n.tr("freespace.delete_button", Int64(selectedIds.count)))
                                     .fontWeight(.semibold)
                             }
                             .frame(maxWidth: .infinity)
@@ -174,23 +174,23 @@ public struct FreeSpaceView: View {
                     .background(.ultraThinMaterial)
                 }
             }
-            .navigationTitle("Освободить место")
+            .navigationTitle(TGL10n.tr("freespace.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Закрыть") { dismiss() }
+                    Button(TGL10n.tr("common.close")) { dismiss() }
                 }
             }
             .task {
                 await runScan()
             }
-            .alert("Удалить локальные оригиналы?", isPresented: $showDeleteConfirmation) {
-                Button("Отмена", role: .cancel) {}
-                Button("Удалить с iPhone", role: .destructive) {
+            .alert(TGL10n.tr("freespace.alert_title"), isPresented: $showDeleteConfirmation) {
+                Button(TGL10n.tr("common.cancel"), role: .cancel) {}
+                Button(TGL10n.tr("freespace.alert_confirm"), role: .destructive) {
                     Task { await performConfirmedDeletion() }
                 }
             } message: {
-                Text("Будет удалено \(selectedIds.count) объект(ов) из медиатеки iPhone (~\(ByteFormatting.string(from: selectedReclaimableBytes))). Оригиналы останутся в вашем облаке TGDrive в Telegram. iOS также запросит системное подтверждение.")
+                Text(TGL10n.tr("freespace.alert_message", Int64(selectedIds.count), ByteFormatting.string(from: selectedReclaimableBytes)))
             }
         }
     }
@@ -228,7 +228,7 @@ public struct FreeSpaceView: View {
         let deletedCount = await recoveryManager.deleteVerifiedLocalCopies(candidates: targets)
         if deletedCount > 0 {
             selectedIds.removeAll()
-            completionMessage = "Удалено \(deletedCount) локальных файлов (~\(ByteFormatting.string(from: bytes))). Оригиналы сохранены в Telegram."
+            completionMessage = TGL10n.tr("freespace.completed_message", Int64(deletedCount), ByteFormatting.string(from: bytes))
         }
     }
 }

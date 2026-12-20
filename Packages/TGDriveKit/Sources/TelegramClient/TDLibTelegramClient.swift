@@ -132,8 +132,8 @@ public actor TDLibTelegramClient: TelegramClientProtocol {
 
         // Fail-closed guard BEFORE opening any network socket to Telegram
         if proxyConfig.isEnabled && proxyEndpoint == nil {
-            eventContinuation.yield(.connectionState(.proxyError("Локальный прокси не запущен")))
-            throw TGDriveError.proxyRequiredButUnavailable("Локальный WS-прокси не запущен")
+            eventContinuation.yield(.connectionState(.proxyError(TGL10n.tr("proxy.not_running"))))
+            throw TGDriveError.proxyRequiredButUnavailable(TGL10n.tr("proxy.ws_not_running"))
         }
 
         if managerBox == nil {
@@ -176,8 +176,8 @@ public actor TDLibTelegramClient: TelegramClientProtocol {
 
         guard let box = clientBox else {
             if proxyConfig.isEnabled && endpoint == nil {
-                eventContinuation.yield(.connectionState(.proxyError("Прокси недоступен")))
-                throw TGDriveError.proxyRequiredButUnavailable("Прокси включён, но сервер не запущен")
+                eventContinuation.yield(.connectionState(.proxyError(TGL10n.tr("proxy.unavailable"))))
+                throw TGDriveError.proxyRequiredButUnavailable(TGL10n.tr("proxy.enabled_not_started"))
             }
             return
         }
@@ -195,8 +195,8 @@ public actor TDLibTelegramClient: TelegramClientProtocol {
                     secret: "00000000000000000000000000000000",
                     comment: Self.tgdriveProxyComment
                 )
-                eventContinuation.yield(.connectionState(.proxyError("Локальный прокси недоступен")))
-                throw TGDriveError.proxyRequiredButUnavailable("Сервер 127.0.0.1 не отвечает")
+                eventContinuation.yield(.connectionState(.proxyError(TGL10n.tr("proxy.local_unavailable"))))
+                throw TGDriveError.proxyRequiredButUnavailable(TGL10n.tr("proxy.loopback_unresponsive"))
             }
 
             let addedId = try await Self.bridgeAddAndEnableMTProtoProxy(
@@ -351,7 +351,7 @@ public actor TDLibTelegramClient: TelegramClientProtocol {
 
         guard case .document(let doc) = confirmed.content,
               !doc.file.remoteUniqueId.isEmpty else {
-            throw TGDriveError.uploadFailed("Telegram не вернул подтверждённый идентификатор документа")
+            throw TGDriveError.uploadFailed(TGL10n.tr("error.telegram_no_confirmed_doc"))
         }
 
         return TelegramUploadConfirmation(
@@ -384,7 +384,7 @@ public actor TDLibTelegramClient: TelegramClientProtocol {
 
         guard let message = try await getMessage(chatId: chatId, messageId: messageId),
               case .document(let payload) = message.content else {
-            throw TGDriveError.downloadFailed("Сообщение \(messageId) не содержит документ в канале TGDrive")
+            throw TGDriveError.downloadFailed(TGL10n.tr("error.message_missing_doc", messageId))
         }
 
         let fileInfo = payload.file
@@ -500,7 +500,7 @@ public actor TDLibTelegramClient: TelegramClientProtocol {
 
             let deviceModel = await MainActor.run { Self.currentDeviceModel() }
             let sysVersion = await MainActor.run { Self.currentSystemVersion() }
-            let langCode = Locale.preferredLanguages.first?.prefix(2).description ?? "en"
+            let langCode = TGL10n.currentLanguageCode
 
             try await Self.bridgeSetTdlibParameters(
                 box,
@@ -616,7 +616,7 @@ public actor TDLibTelegramClient: TelegramClientProtocol {
 
     private func enforceProxyInvariant() throws {
         if currentProxyConfig.isEnabled && currentProxyEndpoint == nil {
-            throw TGDriveError.proxyRequiredButUnavailable("Прокси включён, но неактивен. Прямое подключение запрещено.")
+            throw TGDriveError.proxyRequiredButUnavailable(TGL10n.tr("proxy.inactive_direct_blocked"))
         }
     }
 
@@ -1109,7 +1109,7 @@ public actor TDLibTelegramClient: TelegramClientProtocol {
 
     private nonisolated static func mapConnectionState(_ state: ConnectionState, proxyBlocked: Bool) -> TelegramConnectionStatus {
         if proxyBlocked {
-            return .proxyError("Локальный прокси недоступен")
+            return .proxyError(TGL10n.tr("proxy.local_unavailable"))
         }
         switch state {
         case .connectionStateWaitingForNetwork: return .waitingForNetwork

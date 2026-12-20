@@ -63,7 +63,7 @@ private struct MainTabShellView: View {
         TabView(selection: $selectedTab) {
             HomeDashboardView(container: container, onOpenMyCloud: { selectedTab = 1 })
                 .tabItem {
-                    Label("Главная", systemImage: "icloud.fill")
+                    Label(TGL10n.tr("tab.home"), systemImage: "icloud.fill")
                 }
                 .tag(0)
 
@@ -73,13 +73,13 @@ private struct MainTabShellView: View {
                 settingsStore: container.settingsStore
             )
             .tabItem {
-                Label("Моё облако", systemImage: "photo.on.rectangle.angled")
+                Label(TGL10n.tr("tab.my_cloud"), systemImage: "photo.on.rectangle.angled")
             }
             .tag(1)
 
             SettingsView(container: container)
                 .tabItem {
-                    Label("Настройки", systemImage: "gearshape.fill")
+                    Label(TGL10n.tr("tab.settings"), systemImage: "gearshape.fill")
                 }
                 .tag(2)
         }

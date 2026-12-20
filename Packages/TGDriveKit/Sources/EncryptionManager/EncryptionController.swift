@@ -68,7 +68,7 @@ public actor EncryptionService {
     /// verifier in Keychain (never the plaintext password) and retains the password in RAM for the session.
     public func enableEncryption(withPassword password: String) throws {
         guard password.count >= 6 else {
-            throw TGDriveError.encryptionFailed("Пароль должен содержать минимум 6 символов.")
+            throw TGDriveError.encryptionFailed(TGL10n.tr("error.password_min_length"))
         }
 
         let salt = try Argon2KDF.generateRandomBytes(count: Argon2KDF.saltLength)

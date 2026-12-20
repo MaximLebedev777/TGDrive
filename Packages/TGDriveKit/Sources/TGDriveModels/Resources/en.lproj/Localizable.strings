@@ -1,0 +1,309 @@
+/* Connection Status */
+"connection.disconnected" = "Disconnected";
+"connection.waiting_for_network" = "Waiting for network";
+"connection.connecting_to_proxy" = "Connecting to proxy…";
+"connection.connecting" = "Connecting to Telegram…";
+"connection.updating" = "Updating…";
+"connection.ready" = "Connected to Telegram";
+"connection.proxy_error" = "Proxy error: %@";
+
+/* Media & Themes */
+"media.photo" = "Photo";
+"media.video" = "Video";
+"theme.system" = "System";
+"theme.light" = "Light";
+"theme.dark" = "Dark";
+
+/* Proxy Runtime Status */
+"proxy.toggle_title" = "Enable Proxy";
+"proxy.disabled" = "Proxy is off";
+"proxy.starting" = "Starting local proxy…";
+"proxy.running" = "Active (%@:%lld, conns: %lld)";
+"proxy.failed" = "Unavailable: %@";
+"proxy.direct_blocked_banner" = "Direct connection is blocked while proxy is enabled: %@";
+"proxy.not_running" = "Local proxy is not running";
+"proxy.ws_not_running" = "Local WS proxy is not running";
+"proxy.unavailable" = "Proxy unavailable";
+"proxy.enabled_not_started" = "Proxy is enabled, but the local server is not running";
+"proxy.local_unavailable" = "Local proxy unavailable";
+"proxy.loopback_unresponsive" = "Server 127.0.0.1 is not responding";
+"proxy.inactive_direct_blocked" = "Proxy is enabled but inactive. Direct connection is blocked.";
+"proxy.ws_timeout" = "WebSocket connection timed out";
+
+/* Errors */
+"error.invalid_api_credentials" = "Invalid Telegram API ID or API Hash. Check your credentials at my.telegram.org.";
+"error.not_authenticated" = "Not signed in to Telegram.";
+"error.telegram" = "Telegram error (%lld): %@";
+"error.flood_wait" = "Telegram rate limit active. Retry in %lld sec.";
+"error.proxy_required_unavailable" = "Local proxy is enabled but unavailable (%@). Direct connection is blocked.";
+"error.proxy_start_failed" = "Failed to start local WS proxy: %@";
+"error.cloud_not_connected" = "TGDrive cloud channel is not connected.";
+"error.cloud_ambiguous" = "Multiple TGDrive channels found (%lld). Please choose one.";
+"error.photo_permission_denied" = "No access to Photos library. Grant access in iOS Settings.";
+"error.photo_export_failed" = "Failed to export original from Photos: %@";
+"error.insufficient_disk_space" = "Insufficient storage on device. Required %@, available %@.";
+"error.file_too_large" = "File size (%@) exceeds Telegram limit (%@).";
+"error.encryption_password_required" = "A password is required for encryption or decryption.";
+"error.invalid_encryption_password" = "Incorrect encryption password or corrupted encrypted data.";
+"error.encryption_failed" = "Cryptography error: %@";
+"error.integrity_failed" = "SHA-256 integrity check failed (expected %@…, got %@…).";
+"error.archive_corrupted" = "Corrupted ZIP archive: %@";
+"error.unsafe_archive_path" = "Unsafe archive path blocked (path traversal): %@";
+"error.download_failed" = "Cloud download failed: %@";
+"error.upload_failed" = "Telegram upload failed: %@";
+"error.database_error" = "Local database error: %@";
+"error.cancelled" = "Operation cancelled.";
+"error.password_min_length" = "Password must be at least 6 characters.";
+"error.passwords_do_not_match" = "Passwords do not match.";
+"error.local_db_uninitialized" = "Local metadata database is not initialized.";
+"error.telegram_no_confirmed_doc" = "Telegram did not return a confirmed document identifier.";
+"error.message_missing_doc" = "Message %lld does not contain a document in the TGDrive channel.";
+"error.incomplete_parts" = "Incomplete part list in item metadata (%lld/%lld).";
+"error.restore_failed" = "Failed to restore file.";
+"error.asset_not_found" = "Asset is no longer found in Photos library.";
+"error.asset_resource_missing" = "Could not retrieve original PhotoKit resource.";
+
+/* Auth Validation & Flow */
+"auth.err_invalid_api_id" = "Enter a valid numeric Telegram API ID.";
+"auth.err_invalid_api_hash" = "Telegram API Hash must be a 32-character hexadecimal string.";
+"auth.err_invalid_phone" = "Enter your phone number in international format (e.g. +15551234567).";
+"auth.err_invalid_code" = "Enter the verification code sent by Telegram.";
+"auth.err_empty_2fa" = "Enter your Telegram two-step verification password.";
+"auth.flood_wait_countdown" = "FloodWait cooldown: %lld sec.";
+"auth.restart_proxy" = "Restart Local Proxy";
+"auth.initializing_title" = "Initializing MTProto session…";
+"auth.initializing_subtitle" = "Connecting to Telegram servers via TDLib.";
+"auth.change_api_keys" = "Change API ID / API Hash";
+"auth.signing_out" = "Ending Telegram session…";
+"auth.signed_in" = "Signed in…";
+"auth.setup_title" = "Telegram Connection Setup";
+"auth.setup_subtitle" = "Enter your Telegram API ID and API Hash from my.telegram.org. Your API Hash is stored securely in the iOS Keychain.";
+"auth.api_id_label" = "Telegram API ID";
+"auth.api_id_placeholder" = "e.g. 12345678";
+"auth.api_hash_label" = "Telegram API Hash";
+"auth.api_hash_placeholder" = "32-character hex hash";
+"auth.continue" = "Continue";
+"auth.phone_title" = "Sign In to Telegram";
+"auth.phone_subtitle" = "Enter your phone number in international format. Uses native Telegram MTProto user authentication.";
+"auth.phone_placeholder" = "+1 555 123 4567";
+"auth.send_code" = "Request Verification Code";
+"auth.code_title" = "Verification Code";
+"auth.code_subtitle" = "Telegram sent a code to %@. The code is never stored on your device.";
+"auth.code_placeholder" = "Telegram code";
+"auth.verify_code" = "Verify Code";
+"auth.resend_code" = "Resend Code";
+"auth.timeout_format" = "Timeout: %llds";
+"auth.2fa_title" = "Two-Step Verification";
+"auth.2fa_subtitle" = "Your account is protected with a Telegram cloud password. It is sent via MTProto SRP and never stored.";
+"auth.2fa_hint" = "Hint: %@";
+"auth.2fa_placeholder" = "Telegram cloud password";
+"auth.sign_in" = "Sign In";
+
+/* Cloud Setup & Discovery */
+"cloud.discovering_title" = "Searching for your TGDrive cloud…";
+"cloud.discovering_subtitle" = "Scanning private TGDrive channels and verifying the service marker to reconnect without creating duplicates.";
+"cloud.creating_title" = "Creating private TGDrive channel…";
+"cloud.creating_subtitle" = "Creating your personal private channel and writing a unique TGDrive UUID marker.";
+"cloud.multiple_title" = "Multiple TGDrive Clouds Found";
+"cloud.multiple_subtitle" = "Choose the private channel you want to connect. No duplicate channels will be created.";
+"cloud.created_at" = "Created: %@";
+"cloud.failed_title" = "Failed to Connect Cloud";
+"cloud.retry_discovery" = "Retry Discovery";
+"cloud.sign_out" = "Sign Out";
+
+/* Tabs */
+"tab.home" = "Home";
+"tab.my_cloud" = "My Cloud";
+"tab.settings" = "Settings";
+
+/* PhotoKit Access */
+"photos.status.not_determined" = "Permission not requested";
+"photos.status.authorized" = "Full Photo Library access";
+"photos.status.limited" = "Limited Photo Library access";
+"photos.status.denied" = "Access denied";
+"photos.status.restricted" = "Access restricted by system";
+
+/* Home Dashboard */
+"home.aes_active" = "AES-256 active";
+"home.aes_locked" = "AES-256 locked";
+"home.cloud_id_prefix" = "Cloud ID: %@…";
+"home.photos_perm_title" = "Photo Library Access";
+"home.photos_perm_subtitle" = "Grant access so TGDrive can back up original photos and videos when you tap Sync.";
+"home.allow" = "Allow";
+"home.limited_title" = "Limited Photo Library Access";
+"home.limited_subtitle" = "TGDrive can only see the photos and videos you selected (%lld photos, %lld videos).";
+"home.select_more_photos" = "Select More Photos";
+"home.full_access" = "Full Access";
+"home.revoked_title" = "Photo Library Access Revoked";
+"home.revoked_subtitle" = "Open iOS Settings → TGDrive → Photos and select Full Access or Selected Photos.";
+"home.open_ios_settings" = "Open iOS Settings";
+"home.stat_photos" = "Photos";
+"home.stat_videos" = "Videos";
+"home.stat_on_iphone" = "On iPhone: %lld";
+"home.stat_cloud_size" = "Cloud Volume";
+"home.stat_lossless" = "Uncompressed originals";
+"home.stat_encrypted" = "Encrypted";
+"home.sync_paused_title" = "Sync Paused";
+"home.sync_running_title" = "Syncing…";
+"home.sync_status_title" = "Sync Status";
+"home.resume" = "Resume";
+"home.pause" = "Pause";
+"home.stop" = "Stop";
+"home.sync_in_progress" = "Syncing…";
+"home.sync_button" = "Sync Now";
+"home.free_space_button" = "Free Up Space";
+"home.my_cloud_title" = "My Cloud";
+"home.my_cloud_subtitle" = "Browse files, download originals, and restore after reinstall";
+"home.unlock_enc_desc" = "AES-256-GCM encryption is enabled. Enter your encryption password to encrypt new files before uploading to Telegram.";
+"home.unlock_enc_placeholder" = "Encryption password";
+"home.unlock_enc_title" = "Unlock Encryption";
+
+/* Sync & Upload & Download Stages */
+"sync.stage.paused" = "Paused";
+"sync.stage.resuming" = "Resuming…";
+"sync.stage.stopped" = "Sync stopped";
+"sync.stage.scanning" = "Scanning Photo Library…";
+"sync.stage.all_synced" = "All media items are already synced";
+"sync.stage.preparing" = "Preparing upload (%lld)…";
+"sync.stage.syncing_photos" = "Syncing photos…";
+"sync.stage.syncing_videos" = "Syncing videos…";
+"sync.stage.done_with_errors" = "Finished with errors (%lld)";
+"sync.stage.done" = "Sync complete";
+"sync.stage.exporting_photos" = "Exporting original from Photos…";
+"sync.stage.exporting" = "Exporting original…";
+
+"upload.stage.hashing" = "Computing SHA-256…";
+"upload.stage.encrypting" = "Encrypting AES-256-GCM…";
+"upload.stage.uploading_doc" = "Uploading document to Telegram…";
+"upload.stage.uploading" = "Uploading to Telegram…";
+"upload.stage.manifest" = "Publishing manifest…";
+"upload.stage.synced" = "Synced";
+"upload.stage.archiving_split" = "Packing video into ZIP64 & splitting…";
+"upload.stage.archiving" = "Archiving ZIP64…";
+"upload.stage.encrypting_part" = "Encrypting part %lld/%lld…";
+"upload.stage.uploading_part" = "Uploading part %lld/%lld…";
+"upload.stage.video_manifest" = "Publishing video manifest…";
+"upload.stage.video_synced" = "Video synced";
+
+"download.stage.downloading_part" = "Downloading part %lld/%lld…";
+"download.stage.verifying_part" = "Verifying SHA-256 part %lld/%lld…";
+"download.stage.decrypting_aes_part" = "Decrypting AES-256-GCM (%lld/%lld)…";
+"download.stage.decrypting_part" = "Decrypting part %lld/%lld…";
+"download.stage.extracting_zip" = "Reassembling & extracting ZIP64…";
+"download.stage.extracting_verify" = "Extracting video & verifying SHA-256…";
+"download.stage.final_hash" = "Final SHA-256 verification…";
+"download.stage.ready_to_save" = "Ready to save";
+
+/* Recovery & My Cloud */
+"recovery.scanning_channel" = "Scanning TGDrive channel…";
+"recovery.found_manifests" = "Manifests found: %lld…";
+"recovery.restoring_metadata" = "Restoring metadata %lld/%lld…";
+"recovery.recovered_items" = "Recovered items: %lld";
+"recovery.preparing_restore" = "Preparing restore…";
+"recovery.saving_to_photos" = "Saving original to Photos…";
+
+"mycloud.filter" = "Filter";
+"mycloud.filter.all" = "All";
+"mycloud.filter.photos" = "Photos";
+"mycloud.filter.videos" = "Videos";
+"mycloud.filter.encrypted" = "Encrypted";
+"mycloud.rebuilding_default" = "Rebuilding index from Telegram…";
+"mycloud.empty_title" = "Your Cloud Is Empty";
+"mycloud.empty_subtitle" = "Tap Sync Now on Home or rebuild the local index from your TGDrive Telegram channel after reinstalling.";
+"mycloud.rebuild_action" = "Rebuild from Telegram";
+"mycloud.title" = "My Cloud";
+"mycloud.search_prompt" = "Search by filename";
+"mycloud.refresh_telegram" = "Refresh from Telegram";
+"mycloud.decrypt_prompt" = "“%@” is encrypted with AES-256-GCM (Argon2id). Enter your decryption password to restore the original.";
+"mycloud.decrypt_placeholder" = "Decryption password";
+"mycloud.decrypt_title" = "Decrypt File";
+"mycloud.decrypt_button" = "Decrypt";
+"mycloud.restored_saved" = "Original “%@” saved to Photos.";
+"mycloud.restored_success" = "Original “%@” restored to Photos.";
+"mycloud.zip_parts" = "ZIP64 · %lld parts";
+"mycloud.cloud_only" = "Cloud only";
+"mycloud.download_a11y" = "Download original";
+
+/* Free Up Space */
+"freespace.title" = "Free Up Space";
+"freespace.safety_title" = "Safe iPhone Storage Cleanup";
+"freespace.safety_desc" = "Deletes only local copies in Photos whose originals and every archive part are verified in your TGDrive Telegram channel. Files in Telegram are never deleted.";
+"freespace.scanning_title" = "Verifying items in Telegram…";
+"freespace.scanning_subtitle" = "Confirming originals, manifests, and all parts are intact in your cloud.";
+"freespace.empty_title" = "Nothing to Clean Up";
+"freespace.empty_subtitle" = "All synced items have either already been removed locally or are still awaiting full cloud verification.";
+"freespace.rescan" = "Check Again";
+"freespace.reclaimable_label" = "Can free up";
+"freespace.deselect_all" = "Deselect All";
+"freespace.select_all" = "Select All";
+"freespace.verified_section" = "Verified items (%lld)";
+"freespace.parts_verified" = "· %lld parts verified";
+"freespace.delete_button" = "Delete Local Copies (%lld)";
+"freespace.alert_title" = "Delete local originals?";
+"freespace.alert_confirm" = "Delete from iPhone";
+"freespace.alert_message" = "This will delete %lld item(s) from your iPhone Photos library (~%@). Originals remain safely stored in your TGDrive Telegram cloud. iOS will also show a system confirmation.";
+"freespace.completed_message" = "Deleted %lld local file(s) (~%@). Originals remain in Telegram.";
+
+/* Settings */
+"settings.title" = "Settings";
+"settings.section_account" = "Account & Cloud";
+"settings.user" = "User";
+"settings.username" = "Username";
+"settings.telegram_file_limit" = "Telegram File Limit";
+"settings.cloud_channel" = "Cloud Channel";
+"settings.cloud_uuid" = "TGDrive UUID";
+"settings.section_proxy" = "Local Proxy (tg-ws-proxy)";
+"settings.proxy_footer" = "In-process TGDrive MTProto→WSS loopback proxy on 127.0.0.1. Does not use iOS VPN APIs and does not route traffic from other apps. Direct connection is blocked when enabled.";
+"settings.proxy_address" = "Address (loopback)";
+"settings.proxy_tunnels" = "Active tunnels";
+"settings.proxy_traffic" = "Traffic";
+"settings.proxy_port" = "Local port";
+"settings.apply" = "Apply";
+"settings.save" = "Save";
+"settings.worker_domain_label" = "Optional Cloudflare Worker WSS domain";
+"settings.worker_domain_placeholder" = "example.workers.dev (optional)";
+"settings.section_encryption" = "AES-256-GCM Encryption";
+"settings.encrypt_toggle" = "Encrypt files with password";
+"settings.enc_unlocked" = "Session unlocked";
+"settings.enc_locked" = "Password required";
+"settings.lock" = "Lock";
+"settings.unlock" = "Unlock";
+"settings.enc_footer" = "Files are encrypted on-device BEFORE uploading to Telegram (AES-256-GCM + Argon2id + unique salt & nonce). Passwords are never stored in plaintext. If you lose your password, encrypted files cannot be recovered.";
+"settings.section_photos" = "Media Library & Sync";
+"settings.photos_access" = "Photos Access";
+"settings.edit_limited_photos" = "Edit Selected Photos";
+"settings.open_ios_permissions" = "Open iOS Permission Settings";
+"settings.parallel_uploads" = "Concurrent photo uploads: %lld";
+"settings.photos_footer" = "Large videos (>1 GiB) are automatically packed into streaming ZIP64 (Store) and split into parts with a SHA-256 manifest. iOS background execution (BGProcessingTask) is strictly limited by iOS — keep the app open for very large archives.";
+"settings.section_appearance" = "Appearance & Language";
+"settings.theme_picker" = "App Theme";
+"settings.language_row" = "App Language";
+"settings.language_footer" = "Language is managed natively in iOS Settings → TGDrive → Language. Tap “App Language” to open iOS Settings.";
+"settings.section_maintenance" = "Maintenance & Storage";
+"settings.free_on_iphone" = "Free on iPhone";
+"settings.rebuild_db" = "Rebuild Database from Telegram Channel";
+"settings.clear_cache" = "Clear Temporary Files & Cache";
+"settings.sign_out_button" = "Sign Out of Telegram";
+"settings.enc_warn_title" = "Important: Lost Password Is Irreversible";
+"settings.enc_warn_confirm" = "I Understand, Set Password";
+"settings.enc_warn_message" = "TGDrive uses end-to-end AES-256-GCM encryption with Argon2id on your device. If you forget your password, decrypting your uploaded files will be impossible — neither TGDrive nor Telegram can recover them.";
+"settings.signout_title" = "Sign out of Telegram?";
+"settings.signout_keep_api" = "Sign Out (Keep API Keys)";
+"settings.signout_clear_api" = "Sign Out & Delete API Keys";
+"settings.signout_message" = "Local session data and Keychain keys will be removed from this device. Your files in your private TGDrive Telegram channel remain untouched.";
+"settings.new_pwd_section" = "New Encryption Password";
+"settings.min_6_chars" = "At least 6 characters";
+"settings.confirm_pwd" = "Repeat password";
+"settings.set_pwd_title" = "Set AES-256 Password";
+"settings.enable" = "Enable";
+"settings.enter_pwd_section" = "Enter Encryption Password";
+"settings.pwd_placeholder" = "AES-256 password";
+"settings.status_enc_enabled" = "AES-256-GCM encryption enabled.";
+"settings.status_enc_unlocked" = "Encryption key unlocked for this session.";
+"settings.status_enc_disabled" = "Encryption disabled for new uploads.";
+"settings.status_cache_cleared" = "Temporary files and cache cleared.";
+
+/* Common Buttons */
+"common.cancel" = "Cancel";
+"common.close" = "Close";
+"common.ok" = "OK";

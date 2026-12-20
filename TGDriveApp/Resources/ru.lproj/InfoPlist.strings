@@ -1,0 +1,4 @@
+"CFBundleDisplayName" = "TGDrive";
+"NSPhotoLibraryUsageDescription" = "TGDrive нужен доступ к вашей медиатеке, чтобы сохранять оригиналы фотографий и видео без сжатия и восстанавливать скачанные оригиналы обратно в Фото.";
+"NSPhotoLibraryAddUsageDescription" = "TGDrive нужно разрешение на сохранение восстановленных оригиналов фотографий и видео из облака Telegram в Фото.";
+"NSLocalNetworkUsageDescription" = "При включённом режиме прокси TGDrive использует строго локальный loopback-прокси (127.0.0.1) только для MTProto-трафика самого TGDrive.";

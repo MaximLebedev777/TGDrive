@@ -73,19 +73,19 @@ public final class SettingsStore: ObservableObject {
     public func enableEncryption(password: String) async throws {
         try await encryptionService.enableEncryption(withPassword: password)
         await refreshEncryptionState()
-        statusBannerMessage = "Шифрование AES-256-GCM включено."
+        statusBannerMessage = TGL10n.tr("settings.status_enc_enabled")
     }
 
     public func unlockEncryption(password: String) async throws {
         try await encryptionService.unlock(password: password)
         await refreshEncryptionState()
-        statusBannerMessage = "Ключ шифрования разблокирован для текущей сессии."
+        statusBannerMessage = TGL10n.tr("settings.status_enc_unlocked")
     }
 
     public func disableEncryption() async {
         await encryptionService.disableEncryption()
         await refreshEncryptionState()
-        statusBannerMessage = "Шифрование новых файлов отключено."
+        statusBannerMessage = TGL10n.tr("settings.status_enc_disabled")
     }
 
     public func lockEncryptionSession() async {
@@ -96,6 +96,6 @@ public final class SettingsStore: ObservableObject {
     public func purgeLocalTemporaryFiles() {
         directoryManager.purgeAccountTemporaryAndDownloadCaches(for: accountKey)
         availableDiskSpaceBytes = directoryManager.availableDiskSpaceBytes()
-        statusBannerMessage = "Временные файлы и кэш очищены."
+        statusBannerMessage = TGL10n.tr("settings.status_cache_cleared")
     }
 }

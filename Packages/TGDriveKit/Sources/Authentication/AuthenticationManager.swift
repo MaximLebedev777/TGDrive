@@ -75,11 +75,11 @@ public final class AuthenticationManager: ObservableObject {
         let trimmedHash = apiHash.trimmingCharacters(in: .whitespacesAndNewlines)
 
         guard let apiId = Int(trimmedId), apiId > 0 else {
-            errorMessage = "Введите корректный числовой Telegram API ID."
+            errorMessage = TGL10n.tr("auth.err_invalid_api_id")
             return
         }
         guard trimmedHash.count == 32, trimmedHash.allSatisfy({ $0.isHexDigit }) else {
-            errorMessage = "Telegram API Hash должен состоять из 32 шестнадцатеричных символов."
+            errorMessage = TGL10n.tr("auth.err_invalid_api_hash")
             return
         }
 
@@ -97,7 +97,7 @@ public final class AuthenticationManager: ObservableObject {
         errorMessage = nil
         let cleaned = phone.trimmingCharacters(in: .whitespacesAndNewlines)
         guard cleaned.count >= 7 else {
-            errorMessage = "Введите номер телефона в международном формате (например, +79991234567)."
+            errorMessage = TGL10n.tr("auth.err_invalid_phone")
             return
         }
         isBusy = true
@@ -115,7 +115,7 @@ public final class AuthenticationManager: ObservableObject {
         errorMessage = nil
         let cleaned = code.trimmingCharacters(in: .whitespacesAndNewlines)
         guard cleaned.count >= 4 else {
-            errorMessage = "Введите код подтверждения, полученный в Telegram."
+            errorMessage = TGL10n.tr("auth.err_invalid_code")
             return
         }
         isBusy = true
@@ -144,7 +144,7 @@ public final class AuthenticationManager: ObservableObject {
     public func submitTwoFactorPassword(_ password: String) async {
         errorMessage = nil
         guard !password.isEmpty else {
-            errorMessage = "Введите пароль двухэтапной аутентификации Telegram."
+            errorMessage = TGL10n.tr("auth.err_empty_2fa")
             return
         }
         isBusy = true

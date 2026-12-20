@@ -3,6 +3,9 @@ import CloudManager
 import ProxyManager
 import SwiftUI
 import TGDriveModels
+#if canImport(UIKit)
+import UIKit
+#endif
 
 /// Handles First-Launch API ID / API Hash setup, Phone Number, Telegram Code, and 2FA Password.
 /// Keeps the "Включить прокси" switch permanently visible on every single step.
@@ -60,12 +63,12 @@ public struct OnboardingAuthFlowView: View {
                                     .foregroundStyle(.red)
                             }
                             if authManager.floodWaitRemainingSeconds > 0 {
-                                Text("Ожидание FloodWait: \(authManager.floodWaitRemainingSeconds) сек.")
+                                Text(TGL10n.tr("auth.flood_wait_countdown", Int64(authManager.floodWaitRemainingSeconds)))
                                     .font(.caption.monospacedDigit())
                                     .foregroundStyle(.orange)
                             }
                             if proxyManager.isEnabled && !proxyManager.runtimeState.isRunning {
-                                Button("Перезапустить локальный прокси") {
+                                Button(TGL10n.tr("auth.restart_proxy")) {
                                     Task { await authManager.retryConnectionWithCurrentProxy() }
                                 }
                                 .font(.footnote.weight(.semibold))
@@ -84,6 +87,24 @@ public struct OnboardingAuthFlowView: View {
             }
             .background(Color(uiColor: .systemGroupedBackground))
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button {
+                        #if canImport(UIKit)
+                        if let url = URL(string: UIApplication.openSettingsURLString) {
+                            UIApplication.shared.open(url)
+                        }
+                        #endif
+                    } label: {
+                        HStack(spacing: 4) {
+                            Image(systemName: "globe")
+                            Text(TGL10n.currentLanguageCode.uppercased())
+                                .font(.caption.weight(.semibold))
+                        }
+                    }
+                    .accessibilityLabel(TGL10n.tr("settings.language_row"))
+                }
+            }
         }
     }
 
@@ -97,13 +118,13 @@ public struct OnboardingAuthFlowView: View {
             VStack(spacing: 16) {
                 ProgressView()
                     .controlSize(.large)
-                Text("Инициализация MTProto-сессии…")
+                Text(TGL10n.tr("auth.initializing_title"))
                     .font(.headline)
-                Text("Подключаемся к серверам Telegram через TDLib.")
+                Text(TGL10n.tr("auth.initializing_subtitle"))
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
-                Button("Изменить API ID / API Hash") {
+                Button(TGL10n.tr("auth.change_api_keys")) {
                     Task { await authManager.resetAPICredentials() }
                 }
                 .font(.footnote)
@@ -124,14 +145,14 @@ public struct OnboardingAuthFlowView: View {
         case .loggingOut:
             VStack(spacing: 14) {
                 ProgressView()
-                Text("Завершение сессии Telegram…")
+                Text(TGL10n.tr("auth.signing_out"))
                     .font(.headline)
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 24)
 
         case .ready:
-            ProgressView("Вход выполнен…")
+            ProgressView(TGL10n.tr("auth.signed_in"))
                 .padding(.vertical, 24)
         }
     }
@@ -140,18 +161,18 @@ public struct OnboardingAuthFlowView: View {
 
     private var apiCredentialsCard: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("Настройка подключения Telegram")
+            Text(TGL10n.tr("auth.setup_title"))
                 .font(.headline)
 
-            Text("Введите ваши Telegram API ID и API Hash с портала my.telegram.org. API Hash сохраняется только в защищённом Keychain iOS.")
+            Text(TGL10n.tr("auth.setup_subtitle"))
                 .font(.footnote)
                 .foregroundStyle(.secondary)
 
             VStack(alignment: .leading, spacing: 6) {
-                Text("Telegram API ID")
+                Text(TGL10n.tr("auth.api_id_label"))
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.secondary)
-                TextField("Например, 12345678", text: $apiIdText)
+                TextField(TGL10n.tr("auth.api_id_placeholder"), text: $apiIdText)
                     .keyboardType(.numberPad)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
@@ -160,10 +181,10 @@ public struct OnboardingAuthFlowView: View {
             }
 
             VStack(alignment: .leading, spacing: 6) {
-                Text("Telegram API Hash")
+                Text(TGL10n.tr("auth.api_hash_label"))
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.secondary)
-                SecureField("32-символьный hex hash", text: $apiHashText)
+                SecureField(TGL10n.tr("auth.api_hash_placeholder"), text: $apiHashText)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                     .padding(12)
@@ -179,7 +200,7 @@ public struct OnboardingAuthFlowView: View {
                     if authManager.isBusy {
                         ProgressView().tint(.white)
                     }
-                    Text("Продолжить")
+                    Text(TGL10n.tr("auth.continue"))
                         .fontWeight(.semibold)
                 }
                 .frame(maxWidth: .infinity)
@@ -194,14 +215,14 @@ public struct OnboardingAuthFlowView: View {
 
     private var phoneNumberCard: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("Вход в аккаунт Telegram")
+            Text(TGL10n.tr("auth.phone_title"))
                 .font(.headline)
 
-            Text("Укажите номер телефона в международном формате. Используется нативная пользовательская авторизация MTProto.")
+            Text(TGL10n.tr("auth.phone_subtitle"))
                 .font(.footnote)
                 .foregroundStyle(.secondary)
 
-            TextField("+7 999 123 45 67", text: $phoneNumberText)
+            TextField(TGL10n.tr("auth.phone_placeholder"), text: $phoneNumberText)
                 .keyboardType(.phonePad)
                 .textContentType(.telephoneNumber)
                 .padding(12)
@@ -212,7 +233,7 @@ public struct OnboardingAuthFlowView: View {
             } label: {
                 HStack {
                     if authManager.isBusy { ProgressView().tint(.white) }
-                    Text("Получить код подтверждения")
+                    Text(TGL10n.tr("auth.send_code"))
                         .fontWeight(.semibold)
                 }
                 .frame(maxWidth: .infinity)
@@ -221,7 +242,7 @@ public struct OnboardingAuthFlowView: View {
             .buttonStyle(.borderedProminent)
             .disabled(authManager.isBusy || authManager.floodWaitRemainingSeconds > 0 || phoneNumberText.isEmpty)
 
-            Button("Изменить API ID / API Hash") {
+            Button(TGL10n.tr("auth.change_api_keys")) {
                 Task { await authManager.resetAPICredentials() }
             }
             .font(.footnote)
@@ -234,14 +255,14 @@ public struct OnboardingAuthFlowView: View {
 
     private func verificationCodeCard(phone: String, timeout: Int) -> some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("Код подтверждения")
+            Text(TGL10n.tr("auth.code_title"))
                 .font(.headline)
 
-            Text("Telegram отправил код для номера \(phone). Код не сохраняется на устройстве.")
+            Text(TGL10n.tr("auth.code_subtitle", phone))
                 .font(.footnote)
                 .foregroundStyle(.secondary)
 
-            TextField("Код из Telegram", text: $verificationCodeText)
+            TextField(TGL10n.tr("auth.code_placeholder"), text: $verificationCodeText)
                 .keyboardType(.numberPad)
                 .textContentType(.oneTimeCode)
                 .font(.title3.monospacedDigit())
@@ -255,7 +276,7 @@ public struct OnboardingAuthFlowView: View {
             } label: {
                 HStack {
                     if authManager.isBusy { ProgressView().tint(.white) }
-                    Text("Подтвердить код")
+                    Text(TGL10n.tr("auth.verify_code"))
                         .fontWeight(.semibold)
                 }
                 .frame(maxWidth: .infinity)
@@ -265,7 +286,7 @@ public struct OnboardingAuthFlowView: View {
             .disabled(authManager.isBusy || verificationCodeText.count < 4)
 
             HStack {
-                Button("Отправить код повторно") {
+                Button(TGL10n.tr("auth.resend_code")) {
                     Task { await authManager.resendCode() }
                 }
                 .font(.footnote)
@@ -274,7 +295,7 @@ public struct OnboardingAuthFlowView: View {
                 Spacer()
 
                 if timeout > 0 {
-                    Text("Таймаут: \(timeout)с")
+                    Text(TGL10n.tr("auth.timeout_format", Int64(timeout)))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -286,20 +307,20 @@ public struct OnboardingAuthFlowView: View {
 
     private func twoFactorPasswordCard(hint: String) -> some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("Двухэтапная аутентификация")
+            Text(TGL10n.tr("auth.2fa_title"))
                 .font(.headline)
 
-            Text("Ваш аккаунт защищён облачным паролем Telegram. Пароль передаётся по SRP MTProto и нигде не сохраняется.")
+            Text(TGL10n.tr("auth.2fa_subtitle"))
                 .font(.footnote)
                 .foregroundStyle(.secondary)
 
             if !hint.isEmpty {
-                Label("Подсказка: \(hint)", systemImage: "lightbulb")
+                Label(TGL10n.tr("auth.2fa_hint", hint), systemImage: "lightbulb")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
 
-            SecureField("Облачный пароль Telegram", text: $twoFactorPasswordText)
+            SecureField(TGL10n.tr("auth.2fa_placeholder"), text: $twoFactorPasswordText)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .padding(12)
@@ -312,7 +333,7 @@ public struct OnboardingAuthFlowView: View {
             } label: {
                 HStack {
                     if authManager.isBusy { ProgressView().tint(.white) }
-                    Text("Войти")
+                    Text(TGL10n.tr("auth.sign_in"))
                         .fontWeight(.semibold)
                 }
                 .frame(maxWidth: .infinity)
@@ -354,9 +375,9 @@ public struct CloudSetupFlowView: View {
                     case .idle, .discovering:
                         VStack(spacing: 14) {
                             ProgressView().controlSize(.large)
-                            Text("Поиск вашего облака TGDrive…")
+                            Text(TGL10n.tr("cloud.discovering_title"))
                                 .font(.headline)
-                            Text("Проверяем существующие приватные каналы TGDrive и служебный маркер, чтобы восстановить облако без создания дубликатов.")
+                            Text(TGL10n.tr("cloud.discovering_subtitle"))
                                 .font(.footnote)
                                 .foregroundStyle(.secondary)
                                 .multilineTextAlignment(.center)
@@ -367,9 +388,9 @@ public struct CloudSetupFlowView: View {
                     case .creatingChannel:
                         VStack(spacing: 14) {
                             ProgressView().controlSize(.large)
-                            Text("Создание приватного канала TGDrive…")
+                            Text(TGL10n.tr("cloud.creating_title"))
                                 .font(.headline)
-                            Text("Создаём ваш персональный приватный канал и записываем уникальный TGDrive UUID.")
+                            Text(TGL10n.tr("cloud.creating_subtitle"))
                                 .font(.footnote)
                                 .foregroundStyle(.secondary)
                                 .multilineTextAlignment(.center)
@@ -379,9 +400,9 @@ public struct CloudSetupFlowView: View {
 
                     case .awaitingUserSelection(let candidates):
                         VStack(alignment: .leading, spacing: 14) {
-                            Text("Найдено несколько облаков TGDrive")
+                            Text(TGL10n.tr("cloud.multiple_title"))
                                 .font(.headline)
-                            Text("Выберите приватный канал, к которому нужно подключиться. Дубликаты создаваться не будут.")
+                            Text(TGL10n.tr("cloud.multiple_subtitle"))
                                 .font(.footnote)
                                 .foregroundStyle(.secondary)
 
@@ -397,7 +418,7 @@ public struct CloudSetupFlowView: View {
                                             Text("UUID: \(candidate.cloudUUID.prefix(18))…")
                                                 .font(.caption.monospaced())
                                                 .foregroundStyle(.secondary)
-                                            Text("Создан: \(candidate.createdAt.formatted(date: .abbreviated, time: .shortened))")
+                                            Text(TGL10n.tr("cloud.created_at", candidate.createdAt.formatted(date: .abbreviated, time: .shortened)))
                                                 .font(.caption2)
                                                 .foregroundStyle(.secondary)
                                         }
@@ -418,13 +439,13 @@ public struct CloudSetupFlowView: View {
                             Image(systemName: "exclamationmark.icloud.fill")
                                 .font(.system(size: 40))
                                 .foregroundStyle(.red)
-                            Text("Не удалось подключить облако")
+                            Text(TGL10n.tr("cloud.failed_title"))
                                 .font(.headline)
                             Text(message)
                                 .font(.footnote)
                                 .foregroundStyle(.secondary)
                                 .multilineTextAlignment(.center)
-                            Button("Повторить поиск") {
+                            Button(TGL10n.tr("cloud.retry_discovery")) {
                                 Task { await cloudManager.ensureCloudReady() }
                             }
                             .buttonStyle(.borderedProminent)
@@ -436,7 +457,7 @@ public struct CloudSetupFlowView: View {
                         EmptyView()
                     }
 
-                    Button("Выйти из аккаунта", role: .destructive, action: onSignOut)
+                    Button(TGL10n.tr("cloud.sign_out"), role: .destructive, action: onSignOut)
                         .font(.footnote)
                         .padding(.top, 8)
                 }

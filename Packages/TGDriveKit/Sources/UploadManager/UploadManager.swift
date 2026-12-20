@@ -87,7 +87,7 @@ public actor UploadManager {
         onStage: (@Sendable (UploadStageUpdate) -> Void)? = nil
     ) async throws -> CloudItemRecord {
         let originalSize = try StreamingHasher.fileSize(at: request.exportedFileURL)
-        onStage?(UploadStageUpdate(stage: "Проверка SHA-256…", fraction: 0.05))
+        onStage?(UploadStageUpdate(stage: TGL10n.tr("upload.stage.hashing"), fraction: 0.05))
         let originalSHA256 = try StreamingHasher.sha256Hex(ofFileAt: request.exportedFileURL)
 
         // Content-level deduplication: avoid re-uploading identical file bytes
@@ -176,7 +176,7 @@ public actor UploadManager {
         let encryptionMeta: EncryptionMetadata?
 
         if encryptionEnabled {
-            onStage?(UploadStageUpdate(stage: "Шифрование AES-256-GCM…", fraction: 0.15))
+            onStage?(UploadStageUpdate(stage: TGL10n.tr("upload.stage.encrypting"), fraction: 0.15))
             uploadFilename = "\(request.itemUUID).tgenc"
             uploadFileURL = workDir.appendingPathComponent(uploadFilename, isDirectory: false)
             guard let encResult = try await encryptionService.encryptFileIfEnabled(
@@ -184,7 +184,7 @@ public actor UploadManager {
                 outputURL: uploadFileURL,
                 progress: { done, total in
                     let frac = total > 0 ? 0.15 + 0.25 * (Double(done) / Double(total)) : 0.25
-                    onStage?(UploadStageUpdate(stage: "Шифрование AES-256-GCM…", fraction: frac))
+                    onStage?(UploadStageUpdate(stage: TGL10n.tr("upload.stage.encrypting"), fraction: frac))
                 }
             ) else {
                 throw TGDriveError.encryptionPasswordRequired
@@ -232,7 +232,7 @@ public actor UploadManager {
         try await database.upsertItem(initialRecord)
 
         // Upload document to Telegram and wait for server confirmation
-        onStage?(UploadStageUpdate(stage: "Загрузка документа в Telegram…", fraction: 0.45))
+        onStage?(UploadStageUpdate(stage: TGL10n.tr("upload.stage.uploading_doc"), fraction: 0.45))
         let captionSummary = "TGDrive · \(request.originalFilename) · \(ByteFormatting.string(from: originalSize))\(encryptionEnabled ? " · 🔒 AES-256" : "")"
         let confirmation = try await sendDocumentWithRetry(
             chatId: binding.chatId,
@@ -240,7 +240,7 @@ public actor UploadManager {
             caption: captionSummary,
             progress: { sent, total in
                 let ratio = total > 0 ? Double(sent) / Double(total) : 0
-                onStage?(UploadStageUpdate(stage: "Загрузка в Telegram…", fraction: 0.45 + 0.40 * ratio))
+                onStage?(UploadStageUpdate(stage: TGL10n.tr("upload.stage.uploading"), fraction: 0.45 + 0.40 * ratio))
             }
         )
 
@@ -262,7 +262,7 @@ public actor UploadManager {
         )
 
         // Build & upload self-contained manifest JSON document for reinstall recovery
-        onStage?(UploadStageUpdate(stage: "Публикация manifest…", fraction: 0.90))
+        onStage?(UploadStageUpdate(stage: TGL10n.tr("upload.stage.manifest"), fraction: 0.90))
         let manifest = TGDriveManifest(
             cloudUUID: binding.cloudUUID,
             itemUUID: request.itemUUID,
@@ -328,7 +328,7 @@ public actor UploadManager {
             parts: [confirmedPart]
         )
         try await database.upsertItem(finalized)
-        onStage?(UploadStageUpdate(stage: "Синхронизировано", fraction: 1.0))
+        onStage?(UploadStageUpdate(stage: TGL10n.tr("upload.stage.synced"), fraction: 1.0))
         return finalized
     }
 
@@ -350,7 +350,7 @@ public actor UploadManager {
         try directoryManager.ensureDiskSpace(requiredBytes: originalSize + extraForEncrypt + 128 * 1024 * 1024)
 
         let volumesDir = workDir.appendingPathComponent("volumes", isDirectory: true)
-        onStage?(UploadStageUpdate(stage: "Упаковка видео в ZIP64 и разделение…", fraction: 0.10))
+        onStage?(UploadStageUpdate(stage: TGL10n.tr("upload.stage.archiving_split"), fraction: 0.10))
 
         let splitResult = try ZIP64StreamArchiver.archiveAndSplit(
             sourceFileURL: request.exportedFileURL,
@@ -360,7 +360,7 @@ public actor UploadManager {
             volumeSizeBytes: safePartLimit,
             progress: { done, total in
                 let ratio = total > 0 ? Double(done) / Double(total) : 0
-                onStage?(UploadStageUpdate(stage: "Архивирование ZIP64…", fraction: 0.10 + 0.25 * ratio))
+                onStage?(UploadStageUpdate(stage: TGL10n.tr("upload.stage.archiving"), fraction: 0.10 + 0.25 * ratio))
             }
         )
 
@@ -409,7 +409,7 @@ public actor UploadManager {
 
             if encryptionEnabled {
                 onStage?(UploadStageUpdate(
-                    stage: "Шифрование части \(part.partIndex)/\(partCount)…",
+                    stage: TGL10n.tr("upload.stage.encrypting_part", Int64(part.partIndex), Int64(partCount)),
                     fraction: baseProgress
                 ))
                 uploadFilename = "\(part.filename).tgenc"
@@ -420,7 +420,7 @@ public actor UploadManager {
                     progress: { done, total in
                         let frac = total > 0 ? Double(done) / Double(total) : 0
                         onStage?(UploadStageUpdate(
-                            stage: "Шифрование части \(part.partIndex)/\(partCount)…",
+                            stage: TGL10n.tr("upload.stage.encrypting_part", Int64(part.partIndex), Int64(partCount)),
                             fraction: baseProgress + partSpan * 0.3 * frac
                         ))
                     }
@@ -440,7 +440,7 @@ public actor UploadManager {
             }
 
             onStage?(UploadStageUpdate(
-                stage: "Загрузка части \(part.partIndex)/\(partCount)…",
+                stage: TGL10n.tr("upload.stage.uploading_part", Int64(part.partIndex), Int64(partCount)),
                 fraction: baseProgress + partSpan * 0.3
             ))
 
@@ -452,7 +452,7 @@ public actor UploadManager {
                 progress: { sent, total in
                     let frac = total > 0 ? Double(sent) / Double(total) : 0
                     onStage?(UploadStageUpdate(
-                        stage: "Загрузка части \(part.partIndex)/\(partCount)…",
+                        stage: TGL10n.tr("upload.stage.uploading_part", Int64(part.partIndex), Int64(partCount)),
                         fraction: baseProgress + partSpan * (0.3 + 0.7 * frac)
                     ))
                 }
@@ -491,7 +491,7 @@ public actor UploadManager {
         }
 
         // Upload verified manifest JSON document after ALL parts are confirmed
-        onStage?(UploadStageUpdate(stage: "Публикация manifest видео…", fraction: 0.93))
+        onStage?(UploadStageUpdate(stage: TGL10n.tr("upload.stage.video_manifest"), fraction: 0.93))
         let manifest = TGDriveManifest(
             cloudUUID: binding.cloudUUID,
             itemUUID: request.itemUUID,
@@ -546,7 +546,7 @@ public actor UploadManager {
             parts: confirmedParts
         )
         try await database.upsertItem(finalized)
-        onStage?(UploadStageUpdate(stage: "Видео синхронизировано", fraction: 1.0))
+        onStage?(UploadStageUpdate(stage: TGL10n.tr("upload.stage.video_synced"), fraction: 1.0))
         return finalized
     }
 
@@ -562,7 +562,7 @@ public actor UploadManager {
         try jsonData.write(to: manifestURL, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
         defer { SecureFileDeleter.delete(at: manifestURL) }
 
-        let caption = "TGDrive Manifest · \(manifest.originalFilename) · \(manifest.partCount) ч. · SHA256:\(manifest.originalSHA256.prefix(12))"
+        let caption = "TGDrive Manifest · \(manifest.originalFilename) · \(manifest.partCount) parts · SHA256:\(manifest.originalSHA256.prefix(12))"
         return try await sendDocumentWithRetry(
             chatId: chatId,
             localFileURL: manifestURL,

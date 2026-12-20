@@ -18,12 +18,21 @@ public struct MyCloudView: View {
     @State private var restoredBannerText: String?
 
     private enum CloudFilter: String, CaseIterable, Identifiable {
-        case all = "Все"
-        case photos = "Фото"
-        case videos = "Видео"
-        case encrypted = "Зашифр."
+        case all
+        case photos
+        case videos
+        case encrypted
 
         var id: String { rawValue }
+
+        var localizedTitle: String {
+            switch self {
+            case .all: return TGL10n.tr("mycloud.filter.all")
+            case .photos: return TGL10n.tr("mycloud.filter.photos")
+            case .videos: return TGL10n.tr("mycloud.filter.videos")
+            case .encrypted: return TGL10n.tr("mycloud.filter.encrypted")
+            }
+        }
     }
 
     public init(
@@ -39,9 +48,9 @@ public struct MyCloudView: View {
     public var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
-                Picker("Фильтр", selection: $selectedFilter) {
+                Picker(TGL10n.tr("mycloud.filter"), selection: $selectedFilter) {
                     ForEach(CloudFilter.allCases) { filter in
-                        Text(filter.rawValue).tag(filter)
+                        Text(filter.localizedTitle).tag(filter)
                     }
                 }
                 .pickerStyle(.segmented)
@@ -51,7 +60,7 @@ public struct MyCloudView: View {
                 if recoveryManager.isRebuildingIndex {
                     HStack(spacing: 10) {
                         ProgressView().controlSize(.small)
-                        Text(recoveryManager.rebuildStatusMessage ?? "Восстановление индекса из Telegram…")
+                        Text(recoveryManager.rebuildStatusMessage ?? TGL10n.tr("mycloud.rebuilding_default"))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                         Spacer()
@@ -67,7 +76,7 @@ public struct MyCloudView: View {
                         Text(restoredBannerText)
                             .font(.caption)
                         Spacer()
-                        Button("OK") { self.restoredBannerText = nil }
+                        Button(TGL10n.tr("common.ok")) { self.restoredBannerText = nil }
                             .font(.caption.weight(.semibold))
                     }
                     .padding(.horizontal, 16)
@@ -93,9 +102,9 @@ public struct MyCloudView: View {
                     ScrollView {
                         TGEmptyStateView(
                             systemImage: "icloud.slash",
-                            title: "Облако пока пусто",
-                            subtitle: "Нажмите «Синхронизировать» на главном экране или восстановите индекс из Telegram-канала после переустановки.",
-                            actionTitle: "Восстановить из Telegram",
+                            title: TGL10n.tr("mycloud.empty_title"),
+                            subtitle: TGL10n.tr("mycloud.empty_subtitle"),
+                            actionTitle: TGL10n.tr("mycloud.rebuild_action"),
                             action: {
                                 Task { await recoveryManager.rebuildDatabaseFromTelegramCloud() }
                             }
@@ -119,14 +128,14 @@ public struct MyCloudView: View {
                 }
             }
             .background(Color(uiColor: .systemGroupedBackground))
-            .navigationTitle("Моё облако")
-            .searchable(text: $searchText, prompt: "Поиск по имени файла")
+            .navigationTitle(TGL10n.tr("mycloud.title"))
+            .searchable(text: $searchText, prompt: TGL10n.tr("mycloud.search_prompt"))
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button {
                         Task { await recoveryManager.rebuildDatabaseFromTelegramCloud() }
                     } label: {
-                        Label("Обновить из Telegram", systemImage: "arrow.clockwise.icloud")
+                        Label(TGL10n.tr("mycloud.refresh_telegram"), systemImage: "arrow.clockwise.icloud")
                     }
                     .disabled(recoveryManager.isRebuildingIndex)
                 }
@@ -138,32 +147,32 @@ public struct MyCloudView: View {
                 NavigationStack {
                     Form {
                         Section {
-                            Text("Файл «\(item.originalFilename)» зашифрован с помощью AES-256-GCM (Argon2id). Введите пароль шифрования для восстановления оригинала.")
+                            Text(TGL10n.tr("mycloud.decrypt_prompt", item.originalFilename))
                                 .font(.footnote)
                                 .foregroundStyle(.secondary)
-                            SecureField("Пароль расшифровки", text: $decryptPasswordInput)
+                            SecureField(TGL10n.tr("mycloud.decrypt_placeholder"), text: $decryptPasswordInput)
                                 .textInputAutocapitalization(.never)
                                 .autocorrectionDisabled()
                         }
                     }
-                    .navigationTitle("Расшифровка файла")
+                    .navigationTitle(TGL10n.tr("mycloud.decrypt_title"))
                     .navigationBarTitleDisplayMode(.inline)
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) {
-                            Button("Отмена") {
+                            Button(TGL10n.tr("common.cancel")) {
                                 decryptPasswordInput = ""
                                 itemAwaitingPassword = nil
                             }
                         }
                         ToolbarItem(placement: .confirmationAction) {
-                            Button("Расшифровать") {
+                            Button(TGL10n.tr("mycloud.decrypt_button")) {
                                 let pwd = decryptPasswordInput
                                 decryptPasswordInput = ""
                                 itemAwaitingPassword = nil
                                 Task {
                                     let ok = await recoveryManager.restoreItemToPhotos(item, decryptionPassword: pwd)
                                     if ok {
-                                        restoredBannerText = "Оригинал «\(item.originalFilename)» сохранён в Photos."
+                                        restoredBannerText = TGL10n.tr("mycloud.restored_saved", item.originalFilename)
                                     }
                                 }
                             }
@@ -199,7 +208,7 @@ public struct MyCloudView: View {
         Task {
             let ok = await recoveryManager.restoreItemToPhotos(item)
             if ok {
-                restoredBannerText = "Оригинал «\(item.originalFilename)» восстановлен в Photos."
+                restoredBannerText = TGL10n.tr("mycloud.restored_success", item.originalFilename)
             }
         }
     }
@@ -245,7 +254,7 @@ private struct CloudItemRowView: View {
 
                     HStack(spacing: 6) {
                         if item.isArchived {
-                            Text("ZIP64 · \(item.partCount) ч.")
+                            Text(TGL10n.tr("mycloud.zip_parts", Int64(item.partCount)))
                                 .font(.caption2.weight(.medium))
                                 .padding(.horizontal, 6)
                                 .padding(.vertical, 2)
@@ -253,7 +262,7 @@ private struct CloudItemRowView: View {
                                 .foregroundStyle(.indigo)
                         }
                         if item.localDeletedAt != nil {
-                            Text("Только в облаке")
+                            Text(TGL10n.tr("mycloud.cloud_only"))
                                 .font(.caption2.weight(.medium))
                                 .padding(.horizontal, 6)
                                 .padding(.vertical, 2)
@@ -274,7 +283,7 @@ private struct CloudItemRowView: View {
                             .font(.title3)
                     }
                     .buttonStyle(.borderless)
-                    .accessibilityLabel("Скачать оригинал")
+                    .accessibilityLabel(TGL10n.tr("mycloud.download_a11y"))
                 }
             }
 

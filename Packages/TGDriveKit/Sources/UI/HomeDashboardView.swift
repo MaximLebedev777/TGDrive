@@ -114,7 +114,7 @@ public struct HomeDashboardView: View {
                 Spacer()
                 if settingsStore.isEncryptionEnabled {
                     Label(
-                        settingsStore.isEncryptionUnlocked ? "AES-256 активен" : "AES-256 заблокирован",
+                        settingsStore.isEncryptionUnlocked ? TGL10n.tr("home.aes_active") : TGL10n.tr("home.aes_locked"),
                         systemImage: settingsStore.isEncryptionUnlocked ? "lock.shield.fill" : "lock.fill"
                     )
                     .font(.caption2.weight(.semibold))
@@ -130,7 +130,7 @@ public struct HomeDashboardView: View {
                     Image(systemName: "checkmark.seal.fill")
                         .font(.caption2)
                         .foregroundStyle(.blue)
-                    Text("Облако ID: \(uuid.prefix(13))…")
+                    Text(TGL10n.tr("home.cloud_id_prefix", String(uuid.prefix(13))))
                         .font(.caption2.monospaced())
                         .foregroundStyle(.secondary)
                     Spacer()
@@ -158,14 +158,14 @@ public struct HomeDashboardView: View {
                     .font(.title3)
                     .foregroundStyle(.blue)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("Доступ к медиатеке")
+                    Text(TGL10n.tr("home.photos_perm_title"))
                         .font(.subheadline.weight(.semibold))
-                    Text("Разрешите доступ, чтобы синхронизировать оригиналы фото и видео по вашему запросу.")
+                    Text(TGL10n.tr("home.photos_perm_subtitle"))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
-                Button("Разрешить") {
+                Button(TGL10n.tr("home.allow")) {
                     Task { _ = await photoLibrary.requestAccessIfNeeded() }
                 }
                 .buttonStyle(.borderedProminent)
@@ -178,20 +178,20 @@ public struct HomeDashboardView: View {
                 HStack(spacing: 10) {
                     Image(systemName: "photo.on.rectangle")
                         .foregroundStyle(.orange)
-                    Text("Ограниченный доступ к медиатеке")
+                    Text(TGL10n.tr("home.limited_title"))
                         .font(.subheadline.weight(.semibold))
                 }
-                Text("TGDrive видит только выбранные вами фото и видео (\(photoLibrary.localPhotosCount) фото, \(photoLibrary.localVideosCount) видео).")
+                Text(TGL10n.tr("home.limited_subtitle", Int64(photoLibrary.localPhotosCount), Int64(photoLibrary.localVideosCount)))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 HStack(spacing: 10) {
-                    Button("Выбрать ещё фото") {
+                    Button(TGL10n.tr("home.select_more_photos")) {
                         photoLibrary.presentLimitedLibraryPicker()
                     }
                     .buttonStyle(.bordered)
                     .controlSize(.small)
 
-                    Button("Полный доступ") {
+                    Button(TGL10n.tr("home.full_access")) {
                         photoLibrary.openSystemSettings()
                     }
                     .buttonStyle(.borderedProminent)
@@ -206,13 +206,13 @@ public struct HomeDashboardView: View {
                 HStack(spacing: 10) {
                     Image(systemName: "exclamationmark.triangle.fill")
                         .foregroundStyle(.red)
-                    Text("Доступ к медиатеке отозван")
+                    Text(TGL10n.tr("home.revoked_title"))
                         .font(.subheadline.weight(.semibold))
                 }
-                Text("Откройте Настройки iOS → TGDrive → Фото и выберите «Полный доступ» или «Выбранные фото».")
+                Text(TGL10n.tr("home.revoked_subtitle"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                Button("Открыть Настройки iOS") {
+                Button(TGL10n.tr("home.open_ios_settings")) {
                     photoLibrary.openSystemSettings()
                 }
                 .buttonStyle(.borderedProminent)
@@ -229,28 +229,28 @@ public struct HomeDashboardView: View {
         let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
         return LazyVGrid(columns: columns, spacing: 12) {
             StatTileView(
-                title: "Фотографии",
+                title: TGL10n.tr("home.stat_photos"),
                 value: "\(cloudManager.stats.syncedPhotosCount)",
-                subtitle: "На iPhone: \(photoLibrary.localPhotosCount)",
+                subtitle: TGL10n.tr("home.stat_on_iphone", Int64(photoLibrary.localPhotosCount)),
                 icon: "photo.fill",
                 tint: .blue
             )
             StatTileView(
-                title: "Видео",
+                title: TGL10n.tr("home.stat_videos"),
                 value: "\(cloudManager.stats.syncedVideosCount)",
-                subtitle: "На iPhone: \(photoLibrary.localVideosCount)",
+                subtitle: TGL10n.tr("home.stat_on_iphone", Int64(photoLibrary.localVideosCount)),
                 icon: "video.fill",
                 tint: .indigo
             )
             StatTileView(
-                title: "Объём в облаке",
+                title: TGL10n.tr("home.stat_cloud_size"),
                 value: ByteFormatting.string(from: cloudManager.stats.totalSyncedBytes),
-                subtitle: "Оригиналы без сжатия",
+                subtitle: TGL10n.tr("home.stat_lossless"),
                 icon: "externaldrive.fill",
                 tint: .teal
             )
             StatTileView(
-                title: "Зашифровано",
+                title: TGL10n.tr("home.stat_encrypted"),
                 value: "\(cloudManager.stats.encryptedItemsCount)",
                 subtitle: "AES-256-GCM",
                 icon: "lock.shield.fill",
@@ -265,7 +265,11 @@ public struct HomeDashboardView: View {
         let snap = syncEngine.progress
         return VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Text(snap.isRunning ? (snap.isPaused ? "Синхронизация на паузе" : "Идёт синхронизация") : "Статус синхронизации")
+                Text(
+                    snap.isRunning
+                        ? (snap.isPaused ? TGL10n.tr("home.sync_paused_title") : TGL10n.tr("home.sync_running_title"))
+                        : TGL10n.tr("home.sync_status_title")
+                )
                     .font(.subheadline.weight(.semibold))
                 Spacer()
                 if snap.totalItems > 0 {
@@ -301,20 +305,20 @@ public struct HomeDashboardView: View {
             if snap.isRunning {
                 HStack(spacing: 10) {
                     if snap.isPaused {
-                        Button("Продолжить") {
+                        Button(TGL10n.tr("home.resume")) {
                             syncEngine.resumeSync()
                         }
                         .buttonStyle(.borderedProminent)
                         .controlSize(.small)
                     } else {
-                        Button("Пауза") {
+                        Button(TGL10n.tr("home.pause")) {
                             syncEngine.pauseSync()
                         }
                         .buttonStyle(.bordered)
                         .controlSize(.small)
                     }
 
-                    Button("Остановить", role: .destructive) {
+                    Button(TGL10n.tr("home.stop"), role: .destructive) {
                         syncEngine.cancelSync()
                     }
                     .buttonStyle(.bordered)
@@ -337,7 +341,7 @@ public struct HomeDashboardView: View {
                 HStack(spacing: 10) {
                     Image(systemName: syncEngine.progress.isRunning ? "arrow.triangle.2.circlepath" : "icloud.and.arrow.up.fill")
                         .font(.headline)
-                    Text(syncEngine.progress.isRunning ? "Синхронизация выполняется…" : "Синхронизировать")
+                    Text(syncEngine.progress.isRunning ? TGL10n.tr("home.sync_in_progress") : TGL10n.tr("home.sync_button"))
                         .font(.headline)
                 }
                 .frame(maxWidth: .infinity)
@@ -354,7 +358,7 @@ public struct HomeDashboardView: View {
                 HStack(spacing: 10) {
                     Image(systemName: "sparkles")
                         .font(.headline)
-                    Text("Освободить место")
+                    Text(TGL10n.tr("home.free_space_button"))
                         .font(.headline)
                 }
                 .frame(maxWidth: .infinity)
@@ -378,10 +382,10 @@ public struct HomeDashboardView: View {
                         .foregroundStyle(.blue)
                 }
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Моё облако")
+                    Text(TGL10n.tr("home.my_cloud_title"))
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(.primary)
-                    Text("Просмотр файлов, скачивание оригиналов и восстановление после переустановки")
+                    Text(TGL10n.tr("home.my_cloud_subtitle"))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -400,10 +404,10 @@ public struct HomeDashboardView: View {
         NavigationStack {
             Form {
                 Section {
-                    Text("Шифрование AES-256-GCM включено. Введите ваш пароль шифрования, чтобы зашифровать новые файлы перед отправкой в Telegram.")
+                    Text(TGL10n.tr("home.unlock_enc_desc"))
                         .font(.footnote)
                         .foregroundStyle(.secondary)
-                    SecureField("Пароль шифрования", text: $unlockPassword)
+                    SecureField(TGL10n.tr("home.unlock_enc_placeholder"), text: $unlockPassword)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                 }
@@ -415,18 +419,18 @@ public struct HomeDashboardView: View {
                     }
                 }
             }
-            .navigationTitle("Разблокировка шифрования")
+            .navigationTitle(TGL10n.tr("home.unlock_enc_title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Отмена") {
+                    Button(TGL10n.tr("common.cancel")) {
                         unlockPassword = ""
                         unlockError = nil
                         showUnlockEncryptionSheet = false
                     }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Продолжить") {
+                    Button(TGL10n.tr("auth.continue")) {
                         Task {
                             do {
                                 try await settingsStore.unlockEncryption(password: unlockPassword)

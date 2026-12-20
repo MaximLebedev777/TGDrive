@@ -1,6 +1,7 @@
 name: TGDrive
 options:
   bundleIdPrefix: com.tgdrive
+  developmentLanguage: en
   deploymentTarget:
     iOS: "16.0"
   xcodeVersion: "16.4"
@@ -37,6 +38,10 @@ targets:
       properties:
         CFBundleDisplayName: TGDrive
         CFBundleName: TGDrive
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations:
+          - en
+          - ru
         CFBundleExecutable: "$(EXECUTABLE_NAME)"
         CFBundlePackageType: "APPL"
         CFBundleIdentifier: com.tgdrive.ios

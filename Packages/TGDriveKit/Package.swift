@@ -3,7 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "TGDriveKit",
-    defaultLocalization: "ru",
+    defaultLocalization: "en",
     platforms: [
         .iOS(.v16)
     ],
@@ -39,7 +39,8 @@ let package = Package(
     targets: [
         .target(
             name: "TGDriveModels",
-            dependencies: []
+            dependencies: [],
+            resources: [.process("Resources")]
         ),
         .target(
             name: "StorageManager",

@@ -58,13 +58,13 @@ public enum TelegramConnectionStatus: Sendable, Equatable {
 
     public var localizedTitle: String {
         switch self {
-        case .disconnected: return "Отключено"
-        case .waitingForNetwork: return "Ожидание сети"
-        case .connectingToProxy: return "Подключение к прокси…"
-        case .connecting: return "Подключение к Telegram…"
-        case .updating: return "Обновление данных…"
-        case .ready: return "Подключено к Telegram"
-        case .proxyError(let msg): return "Ошибка прокси: \(msg)"
+        case .disconnected: return TGL10n.tr("connection.disconnected")
+        case .waitingForNetwork: return TGL10n.tr("connection.waiting_for_network")
+        case .connectingToProxy: return TGL10n.tr("connection.connecting_to_proxy")
+        case .connecting: return TGL10n.tr("connection.connecting")
+        case .updating: return TGL10n.tr("connection.updating")
+        case .ready: return TGL10n.tr("connection.ready")
+        case .proxyError(let msg): return TGL10n.tr("connection.proxy_error", msg)
         }
     }
 
@@ -218,8 +218,8 @@ public enum MediaKind: String, Sendable, Codable, CaseIterable {
 
     public var localizedTitle: String {
         switch self {
-        case .photo: return "Фото"
-        case .video: return "Видео"
+        case .photo: return TGL10n.tr("media.photo")
+        case .video: return TGL10n.tr("media.video")
         }
     }
 }
@@ -665,13 +665,13 @@ public enum ProxyRuntimeState: Sendable, Equatable {
     public var statusDescription: String {
         switch self {
         case .disabled:
-            return "Прокси выключен"
+            return TGL10n.tr("proxy.disabled")
         case .starting:
-            return "Запуск локального прокси…"
+            return TGL10n.tr("proxy.starting")
         case .running(let host, let port, let active, _, _):
-            return "Активен (\(host):\(port), соед.: \(active))"
+            return TGL10n.tr("proxy.running", host, Int64(port), Int64(active))
         case .failed(let reason):
-            return "Недоступен: \(reason)"
+            return TGL10n.tr("proxy.failed", reason)
         }
     }
 }
@@ -687,9 +687,9 @@ public enum AppThemeMode: String, Sendable, Codable, CaseIterable, Identifiable 
 
     public var localizedTitle: String {
         switch self {
-        case .system: return "Системная"
-        case .light: return "Светлая"
-        case .dark: return "Тёмная"
+        case .system: return TGL10n.tr("theme.system")
+        case .light: return TGL10n.tr("theme.light")
+        case .dark: return TGL10n.tr("theme.dark")
         }
     }
 }
@@ -723,49 +723,57 @@ public enum TGDriveError: LocalizedError, Sendable, Equatable {
     public var errorDescription: String? {
         switch self {
         case .invalidAPICredentials:
-            return "Некорректный Telegram API ID или API Hash. Проверьте данные на my.telegram.org."
+            return TGL10n.tr("error.invalid_api_credentials")
         case .notAuthenticated:
-            return "Не выполнена авторизация в Telegram."
+            return TGL10n.tr("error.not_authenticated")
         case .telegramError(let code, let message):
-            return "Ошибка Telegram (\(code)): \(message)"
+            return TGL10n.tr("error.telegram", Int64(code), message)
         case .floodWait(let seconds):
-            return "Telegram ограничил частоту запросов. Повтор через \(seconds) сек."
+            return TGL10n.tr("error.flood_wait", Int64(seconds))
         case .proxyRequiredButUnavailable(let detail):
-            return "Локальный прокси включён, но недоступен (\(detail)). Прямое подключение заблокировано."
+            return TGL10n.tr("error.proxy_required_unavailable", detail)
         case .proxyStartFailed(let detail):
-            return "Не удалось запустить локальный WS-прокси: \(detail)"
+            return TGL10n.tr("error.proxy_start_failed", detail)
         case .cloudNotConnected:
-            return "Облачный канал TGDrive не подключён."
+            return TGL10n.tr("error.cloud_not_connected")
         case .cloudDiscoveryAmbiguous(let candidates):
-            return "Найдено несколько каналов TGDrive (\(candidates.count)). Выберите нужный."
+            return TGL10n.tr("error.cloud_ambiguous", Int64(candidates.count))
         case .photoLibraryPermissionDenied:
-            return "Нет доступа к медиатеке Photos. Разрешите доступ в Настройках iOS."
+            return TGL10n.tr("error.photo_permission_denied")
         case .photoAssetExportFailed(let detail):
-            return "Не удалось экспортировать оригинал из медиатеки: \(detail)"
+            return TGL10n.tr("error.photo_export_failed", detail)
         case .insufficientDiskSpace(let req, let avail):
-            return "Недостаточно свободного места на устройстве. Требуется \(ByteCountFormatter.string(fromByteCount: req, countStyle: .file)), доступно \(ByteCountFormatter.string(fromByteCount: avail, countStyle: .file))."
+            return TGL10n.tr(
+                "error.insufficient_disk_space",
+                ByteCountFormatter.string(fromByteCount: req, countStyle: .file),
+                ByteCountFormatter.string(fromByteCount: avail, countStyle: .file)
+            )
         case .fileTooLargeForTelegram(let size, let maxAllowed):
-            return "Размер файла (\(ByteCountFormatter.string(fromByteCount: size, countStyle: .file))) превышает лимит Telegram (\(ByteCountFormatter.string(fromByteCount: maxAllowed, countStyle: .file)))."
+            return TGL10n.tr(
+                "error.file_too_large",
+                ByteCountFormatter.string(fromByteCount: size, countStyle: .file),
+                ByteCountFormatter.string(fromByteCount: maxAllowed, countStyle: .file)
+            )
         case .encryptionPasswordRequired:
-            return "Для шифрования или расшифровки требуется пароль."
+            return TGL10n.tr("error.encryption_password_required")
         case .invalidEncryptionPassword:
-            return "Неверный пароль шифрования или повреждённые зашифрованные данные."
+            return TGL10n.tr("error.invalid_encryption_password")
         case .encryptionFailed(let detail):
-            return "Ошибка криптографии: \(detail)"
+            return TGL10n.tr("error.encryption_failed", detail)
         case .integrityCheckFailed(let expected, let actual):
-            return "Ошибка проверки целостности SHA-256 (ожидалось \(expected.prefix(12))…, получено \(actual.prefix(12))…)."
+            return TGL10n.tr("error.integrity_failed", String(expected.prefix(12)), String(actual.prefix(12)))
         case .archiveCorrupted(let detail):
-            return "Повреждённый ZIP-архив: \(detail)"
+            return TGL10n.tr("error.archive_corrupted", detail)
         case .unsafeArchivePath(let path):
-            return "Обнаружен небезопасный путь внутри архива (path traversal заблокирован): \(path)"
+            return TGL10n.tr("error.unsafe_archive_path", path)
         case .downloadFailed(let detail):
-            return "Ошибка загрузки из облака: \(detail)"
+            return TGL10n.tr("error.download_failed", detail)
         case .uploadFailed(let detail):
-            return "Ошибка отправки в Telegram: \(detail)"
+            return TGL10n.tr("error.upload_failed", detail)
         case .databaseError(let detail):
-            return "Ошибка локальной базы данных: \(detail)"
+            return TGL10n.tr("error.database_error", detail)
         case .cancelled:
-            return "Операция отменена."
+            return TGL10n.tr("error.cancelled")
         }
     }
 }

@@ -131,6 +131,10 @@ jobs:
           test -d build/ipa-verify/Payload/TGDrive.app
           test -f build/ipa-verify/Payload/TGDrive.app/Info.plist
           test -f build/ipa-verify/Payload/TGDrive.app/TGDrive
+          test -d build/ipa-verify/Payload/TGDrive.app/en.lproj
+          test -d build/ipa-verify/Payload/TGDrive.app/ru.lproj
+          test -f build/ipa-verify/Payload/TGDrive.app/en.lproj/InfoPlist.strings
+          test -f build/ipa-verify/Payload/TGDrive.app/ru.lproj/InfoPlist.strings
 
           BUNDLE_ID=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" build/ipa-verify/Payload/TGDrive.app/Info.plist)
           MIN_OS=$(/usr/libexec/PlistBuddy -c "Print :MinimumOSVersion" build/ipa-verify/Payload/TGDrive.app/Info.plist)

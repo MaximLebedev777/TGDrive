@@ -1,0 +1,4 @@
+"CFBundleDisplayName" = "TGDrive";
+"NSPhotoLibraryUsageDescription" = "TGDrive needs access to your photo library to back up original photos and videos without compression and to restore downloaded originals back to Photos.";
+"NSPhotoLibraryAddUsageDescription" = "TGDrive needs permission to save restored original photos and videos from your Telegram cloud into Photos.";
+"NSLocalNetworkUsageDescription" = "TGDrive uses a strictly local loopback (127.0.0.1) proxy when proxy mode is enabled to route only TGDrive's Telegram MTProto traffic.";

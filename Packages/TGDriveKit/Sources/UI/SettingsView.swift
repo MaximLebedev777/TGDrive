@@ -44,17 +44,17 @@ public struct SettingsView: View {
         NavigationStack {
             Form {
                 // 1. Account & Cloud Section
-                Section("Аккаунт и облако") {
+                Section(TGL10n.tr("settings.section_account")) {
                     if let profile = authManager.currentProfile {
-                        LabeledContent("Пользователь", value: profile.displayName)
+                        LabeledContent(TGL10n.tr("settings.user"), value: profile.displayName)
                         if let username = profile.username {
-                            LabeledContent("Username", value: "@\(username)")
+                            LabeledContent(TGL10n.tr("settings.username"), value: "@\(username)")
                         }
-                        LabeledContent("Лимит файла Telegram", value: ByteFormatting.string(from: settingsStore.effectiveTelegramFileLimitBytes))
+                        LabeledContent(TGL10n.tr("settings.telegram_file_limit"), value: ByteFormatting.string(from: settingsStore.effectiveTelegramFileLimitBytes))
                     }
                     if let binding = cloudManager.activeBinding {
-                        LabeledContent("Канал облака", value: binding.title)
-                        LabeledContent("TGDrive UUID", value: String(binding.cloudUUID.prefix(18)) + "…")
+                        LabeledContent(TGL10n.tr("settings.cloud_channel"), value: binding.title)
+                        LabeledContent(TGL10n.tr("settings.cloud_uuid"), value: String(binding.cloudUUID.prefix(18)) + "…")
                     }
                 }
 
@@ -65,19 +65,19 @@ public struct SettingsView: View {
                         .listRowBackground(Color.clear)
 
                     if case .running(let host, let port, let active, let up, let down) = proxyManager.runtimeState {
-                        LabeledContent("Адрес (loopback)", value: "\(host):\(port)")
-                        LabeledContent("Активных туннелей", value: "\(active)")
-                        LabeledContent("Трафик", value: "↑ \(ByteFormatting.string(from: up)) / ↓ \(ByteFormatting.string(from: down))")
+                        LabeledContent(TGL10n.tr("settings.proxy_address"), value: "\(host):\(port)")
+                        LabeledContent(TGL10n.tr("settings.proxy_tunnels"), value: "\(active)")
+                        LabeledContent(TGL10n.tr("settings.proxy_traffic"), value: "↑ \(ByteFormatting.string(from: up)) / ↓ \(ByteFormatting.string(from: down))")
                     }
 
                     HStack {
-                        Text("Локальный порт")
+                        Text(TGL10n.tr("settings.proxy_port"))
                         Spacer()
                         TextField("14430", text: $localPortDraft)
                             .keyboardType(.numberPad)
                             .multilineTextAlignment(.trailing)
                             .frame(width: 90)
-                        Button("Применить") {
+                        Button(TGL10n.tr("settings.apply")) {
                             if let parsed = UInt16(localPortDraft), parsed >= 1024 {
                                 Task { await proxyManager.updateLocalPort(parsed) }
                             }
@@ -86,28 +86,28 @@ public struct SettingsView: View {
                     }
 
                     VStack(alignment: .leading, spacing: 6) {
-                        Text("Опциональный Cloudflare Worker WSS-домен")
+                        Text(TGL10n.tr("settings.worker_domain_label"))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                         HStack {
-                            TextField("example.workers.dev (необязательно)", text: $workerDomainDraft)
+                            TextField(TGL10n.tr("settings.worker_domain_placeholder"), text: $workerDomainDraft)
                                 .textInputAutocapitalization(.never)
                                 .autocorrectionDisabled()
-                            Button("Сохранить") {
+                            Button(TGL10n.tr("settings.save")) {
                                 Task { await proxyManager.updateCustomWorkerDomain(workerDomainDraft) }
                             }
                             .font(.caption.weight(.semibold))
                         }
                     }
                 } header: {
-                    Text("Локальный прокси (tg-ws-proxy)")
+                    Text(TGL10n.tr("settings.section_proxy"))
                 } footer: {
-                    Text("Встроенный в процесс TGDrive MTProto→WSS прокси на 127.0.0.1. Не использует iOS VPN API и не перенаправляет трафик других приложений. При активном прокси прямое подключение запрещено.")
+                    Text(TGL10n.tr("settings.proxy_footer"))
                 }
 
                 // 3. AES-256-GCM Encryption Section
                 Section {
-                    Toggle("Шифровать файлы паролем", isOn: Binding(
+                    Toggle(TGL10n.tr("settings.encrypt_toggle"), isOn: Binding(
                         get: { settingsStore.isEncryptionEnabled },
                         set: { newValue in
                             if newValue {
@@ -121,18 +121,18 @@ public struct SettingsView: View {
                     if settingsStore.isEncryptionEnabled {
                         HStack {
                             Label(
-                                settingsStore.isEncryptionUnlocked ? "Сессия разблокирована" : "Требуется ввод пароля",
+                                settingsStore.isEncryptionUnlocked ? TGL10n.tr("settings.enc_unlocked") : TGL10n.tr("settings.enc_locked"),
                                 systemImage: settingsStore.isEncryptionUnlocked ? "lock.open.fill" : "lock.fill"
                             )
                             .foregroundStyle(settingsStore.isEncryptionUnlocked ? .green : .orange)
                             Spacer()
                             if settingsStore.isEncryptionUnlocked {
-                                Button("Заблокировать") {
+                                Button(TGL10n.tr("settings.lock")) {
                                     Task { await settingsStore.lockEncryptionSession() }
                                 }
                                 .font(.caption.weight(.semibold))
                             } else {
-                                Button("Разблокировать") {
+                                Button(TGL10n.tr("settings.unlock")) {
                                     passwordError = nil
                                     showUnlockSheet = true
                                 }
@@ -141,52 +141,71 @@ public struct SettingsView: View {
                         }
                     }
                 } header: {
-                    Text("Шифрование AES-256-GCM")
+                    Text(TGL10n.tr("settings.section_encryption"))
                 } footer: {
-                    Text("Шифрование выполняется на устройстве ДО отправки в Telegram (AES-256-GCM + Argon2id + уникальные соль и nonce). Пароль не хранится в открытом виде. При потере пароля восстановить зашифрованные файлы невозможно.")
+                    Text(TGL10n.tr("settings.enc_footer"))
                 }
 
                 // 4. Media Library & Sync Section
                 Section {
-                    LabeledContent("Доступ к Photos", value: photoLibrary.accessStatus.localizedTitle)
+                    LabeledContent(TGL10n.tr("settings.photos_access"), value: photoLibrary.accessStatus.localizedTitle)
                     if photoLibrary.accessStatus == .limited {
-                        Button("Изменить выбранные фото") {
+                        Button(TGL10n.tr("settings.edit_limited_photos")) {
                             photoLibrary.presentLimitedLibraryPicker()
                         }
                     }
-                    Button("Открыть настройки разрешений iOS") {
+                    Button(TGL10n.tr("settings.open_ios_permissions")) {
                         photoLibrary.openSystemSettings()
                     }
 
                     Stepper(
-                        "Параллельных загрузок фото: \(settingsStore.maxConcurrentPhotoUploads)",
+                        TGL10n.tr("settings.parallel_uploads", Int64(settingsStore.maxConcurrentPhotoUploads)),
                         value: $settingsStore.maxConcurrentPhotoUploads,
                         in: 1...3
                     )
                 } header: {
-                    Text("Медиатека и синхронизация")
+                    Text(TGL10n.tr("settings.section_photos"))
                 } footer: {
-                    Text("Крупные видео (>1 GiB) автоматически упаковываются в потоковый ZIP64 (Store) и делятся на части с SHA-256 manifest. Фоновое выполнение iOS (BGProcessingTask) зависит от системных ограничений iOS — для больших архивов держите приложение открытым.")
+                    Text(TGL10n.tr("settings.photos_footer"))
                 }
 
-                // 5. Appearance
-                Section("Оформление") {
-                    Picker("Тема приложения", selection: $settingsStore.themeMode) {
+                // 5. Appearance & Language (Native iOS Per-App Language via iOS Settings -> TGDrive -> Language)
+                Section {
+                    Picker(TGL10n.tr("settings.theme_picker"), selection: $settingsStore.themeMode) {
                         ForEach(AppThemeMode.allCases) { mode in
                             Text(mode.localizedTitle).tag(mode)
                         }
                     }
+
+                    Button {
+                        photoLibrary.openSystemSettings()
+                    } label: {
+                        HStack {
+                            Label(TGL10n.tr("settings.language_row"), systemImage: "globe")
+                                .foregroundStyle(.primary)
+                            Spacer()
+                            Text(TGL10n.currentLanguageDisplayName)
+                                .foregroundStyle(.secondary)
+                            Image(systemName: "arrow.up.forward.app")
+                                .font(.caption)
+                                .foregroundStyle(.tertiary)
+                        }
+                    }
+                } header: {
+                    Text(TGL10n.tr("settings.section_appearance"))
+                } footer: {
+                    Text(TGL10n.tr("settings.language_footer"))
                 }
 
                 // 6. Maintenance & Recovery
-                Section("Обслуживание и хранилище") {
-                    LabeledContent("Свободно на iPhone", value: ByteFormatting.string(from: settingsStore.availableDiskSpaceBytes))
+                Section(TGL10n.tr("settings.section_maintenance")) {
+                    LabeledContent(TGL10n.tr("settings.free_on_iphone"), value: ByteFormatting.string(from: settingsStore.availableDiskSpaceBytes))
 
-                    Button("Восстановить базу из Telegram-канала") {
+                    Button(TGL10n.tr("settings.rebuild_db")) {
                         Task { await container.recoveryManager.rebuildDatabaseFromTelegramCloud() }
                     }
 
-                    Button("Очистить временные файлы и кэш") {
+                    Button(TGL10n.tr("settings.clear_cache")) {
                         settingsStore.purgeLocalTemporaryFiles()
                     }
 
@@ -199,37 +218,37 @@ public struct SettingsView: View {
 
                 // 7. Sign Out
                 Section {
-                    Button("Выйти из аккаунта Telegram", role: .destructive) {
+                    Button(TGL10n.tr("settings.sign_out_button"), role: .destructive) {
                         showSignOutAlert = true
                     }
                 }
             }
-            .navigationTitle("Настройки")
+            .navigationTitle(TGL10n.tr("settings.title"))
             .onAppear {
                 workerDomainDraft = proxyManager.configuration.customWorkerDomain
                 localPortDraft = String(proxyManager.configuration.localPort)
             }
-            .alert("Важно: потеря пароля необратима", isPresented: $showEncryptionWarning) {
-                Button("Отмена", role: .cancel) {}
-                Button("Понятно, задать пароль") {
+            .alert(TGL10n.tr("settings.enc_warn_title"), isPresented: $showEncryptionWarning) {
+                Button(TGL10n.tr("common.cancel"), role: .cancel) {}
+                Button(TGL10n.tr("settings.enc_warn_confirm")) {
                     newPassword = ""
                     confirmPassword = ""
                     passwordError = nil
                     showSetPasswordSheet = true
                 }
             } message: {
-                Text("TGDrive использует сквозное шифрование AES-256-GCM с Argon2id на вашем устройстве. Если вы забудете пароль, расшифровать загруженные файлы будет невозможно — ни TGDrive, ни Telegram не смогут их восстановить.")
+                Text(TGL10n.tr("settings.enc_warn_message"))
             }
-            .alert("Выйти из аккаунта?", isPresented: $showSignOutAlert) {
-                Button("Отмена", role: .cancel) {}
-                Button("Выйти (сохранить API ключи)", role: .destructive) {
+            .alert(TGL10n.tr("settings.signout_title"), isPresented: $showSignOutAlert) {
+                Button(TGL10n.tr("common.cancel"), role: .cancel) {}
+                Button(TGL10n.tr("settings.signout_keep_api"), role: .destructive) {
                     Task { await container.handleSignOut(clearAPICredentials: false) }
                 }
-                Button("Выйти и удалить API ключи", role: .destructive) {
+                Button(TGL10n.tr("settings.signout_clear_api"), role: .destructive) {
                     Task { await container.handleSignOut(clearAPICredentials: true) }
                 }
             } message: {
-                Text("Локальные данные сессии и ключи в Keychain будут удалены с устройства. Ваши файлы в приватном Telegram-канале TGDrive останутся нетронутыми.")
+                Text(TGL10n.tr("settings.signout_message"))
             }
             .sheet(isPresented: $showSetPasswordSheet) {
                 setEncryptionPasswordSheet
@@ -243,11 +262,11 @@ public struct SettingsView: View {
     private var setEncryptionPasswordSheet: some View {
         NavigationStack {
             Form {
-                Section("Новый пароль шифрования") {
-                    SecureField("Минимум 6 символов", text: $newPassword)
+                Section(TGL10n.tr("settings.new_pwd_section")) {
+                    SecureField(TGL10n.tr("settings.min_6_chars"), text: $newPassword)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
-                    SecureField("Повторите пароль", text: $confirmPassword)
+                    SecureField(TGL10n.tr("settings.confirm_pwd"), text: $confirmPassword)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                 }
@@ -259,20 +278,20 @@ public struct SettingsView: View {
                     }
                 }
             }
-            .navigationTitle("Задать пароль AES-256")
+            .navigationTitle(TGL10n.tr("settings.set_pwd_title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Отмена") { showSetPasswordSheet = false }
+                    Button(TGL10n.tr("common.cancel")) { showSetPasswordSheet = false }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Включить") {
+                    Button(TGL10n.tr("settings.enable")) {
                         guard newPassword.count >= 6 else {
-                            passwordError = "Пароль должен содержать минимум 6 символов."
+                            passwordError = TGL10n.tr("error.password_min_length")
                             return
                         }
                         guard newPassword == confirmPassword else {
-                            passwordError = "Пароли не совпадают."
+                            passwordError = TGL10n.tr("error.passwords_do_not_match")
                             return
                         }
                         let pwd = newPassword
@@ -295,8 +314,8 @@ public struct SettingsView: View {
     private var unlockEncryptionSheet: some View {
         NavigationStack {
             Form {
-                Section("Введите пароль шифрования") {
-                    SecureField("Пароль AES-256", text: $unlockPassword)
+                Section(TGL10n.tr("settings.enter_pwd_section")) {
+                    SecureField(TGL10n.tr("settings.pwd_placeholder"), text: $unlockPassword)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                 }
@@ -308,14 +327,14 @@ public struct SettingsView: View {
                     }
                 }
             }
-            .navigationTitle("Разблокировать")
+            .navigationTitle(TGL10n.tr("settings.unlock"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Отмена") { showUnlockSheet = false }
+                    Button(TGL10n.tr("common.cancel")) { showUnlockSheet = false }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Разблокировать") {
+                    Button(TGL10n.tr("settings.unlock")) {
                         let pwd = unlockPassword
                         Task {
                             do {

@@ -22,11 +22,11 @@ public enum PhotoAccessStatus: Sendable, Equatable {
 
     public var localizedTitle: String {
         switch self {
-        case .notDetermined: return "Доступ не запрошен"
-        case .authorized: return "Полный доступ к медиатеке"
-        case .limited: return "Ограниченный доступ к медиатеке"
-        case .denied: return "Доступ запрещён"
-        case .restricted: return "Доступ ограничен системой"
+        case .notDetermined: return TGL10n.tr("photos.status.not_determined")
+        case .authorized: return TGL10n.tr("photos.status.authorized")
+        case .limited: return TGL10n.tr("photos.status.limited")
+        case .denied: return TGL10n.tr("photos.status.denied")
+        case .restricted: return TGL10n.tr("photos.status.restricted")
         }
     }
 }
@@ -242,13 +242,13 @@ public final class PhotoLibraryService: NSObject, ObservableObject {
 
         let assets = PHAsset.fetchAssets(withLocalIdentifiers: [localIdentifier], options: nil)
         guard let asset = assets.firstObject else {
-            throw TGDriveError.photoAssetExportFailed("Объект больше не найден в медиатеке")
+            throw TGDriveError.photoAssetExportFailed(TGL10n.tr("error.asset_not_found"))
         }
 
         let kind: MediaKind = asset.mediaType == .video ? .video : .photo
         let resources = PHAssetResource.assetResources(for: asset)
         guard let resource = Self.selectOriginalResource(from: resources, mediaKind: kind) else {
-            throw TGDriveError.photoAssetExportFailed("Не удалось получить оригинальный ресурс PhotoKit")
+            throw TGDriveError.photoAssetExportFailed(TGL10n.tr("error.asset_resource_missing"))
         }
 
         let fm = FileManager.default

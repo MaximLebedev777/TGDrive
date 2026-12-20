@@ -82,7 +82,7 @@ public final class RecoveryManager: ObservableObject {
 
         isRebuildingIndex = true
         lastError = nil
-        rebuildStatusMessage = "Сканирование канала TGDrive…"
+        rebuildStatusMessage = TGL10n.tr("recovery.scanning_channel")
         defer { isRebuildingIndex = false }
 
         do {
@@ -112,13 +112,13 @@ public final class RecoveryManager: ObservableObject {
                 }
                 fromMessageId = oldest.id
                 pages += 1
-                rebuildStatusMessage = "Найдено manifest-файлов: \(manifestMessages.count)…"
+                rebuildStatusMessage = TGL10n.tr("recovery.found_manifests", Int64(manifestMessages.count))
             }
 
             var recoveredCount = 0
             for (idx, entry) in manifestMessages.enumerated() {
                 try Task.checkCancellation()
-                rebuildStatusMessage = "Восстановление метаданных \(idx + 1)/\(manifestMessages.count)…"
+                rebuildStatusMessage = TGL10n.tr("recovery.restoring_metadata", Int64(idx + 1), Int64(manifestMessages.count))
 
                 do {
                     let localURL = try await telegramClient.downloadDocument(
@@ -186,7 +186,7 @@ public final class RecoveryManager: ObservableObject {
                 }
             }
 
-            rebuildStatusMessage = "Восстановлено объектов: \(recoveredCount)"
+            rebuildStatusMessage = TGL10n.tr("recovery.recovered_items", Int64(recoveredCount))
             await loadCloudItems()
             await cloudManager.refreshStats()
         } catch {
@@ -208,7 +208,7 @@ public final class RecoveryManager: ObservableObject {
 
         lastError = nil
         activeRestoreItemUUID = item.itemUUID
-        restoreStage = "Подготовка восстановления…"
+        restoreStage = TGL10n.tr("recovery.preparing_restore")
         restoreFraction = 0.02
 
         defer {
@@ -233,7 +233,7 @@ public final class RecoveryManager: ObservableObject {
             )
             defer { SecureFileDeleter.delete(at: cleanupDir) }
 
-            restoreStage = "Сохранение оригинала в Photos…"
+            restoreStage = TGL10n.tr("recovery.saving_to_photos")
             restoreFraction = 0.99
 
             let savedLocalId = try await photoLibrary.saveRestoredOriginal(

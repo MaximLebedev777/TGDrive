@@ -381,4 +381,39 @@ final class TGDriveUnitTests: XCTestCase {
         XCTAssertFalse(redacted.contains("SuperSecret123"))
         XCTAssertFalse(redacted.contains("54321"))
     }
+
+    // MARK: - 6. English & Russian Localization Coverage
+
+    func testLocalizationEnglishAndRussianBundles() {
+        XCTAssertEqual(TGL10n.tr("home.sync_button", languageCode: "en"), "Sync Now")
+        XCTAssertEqual(TGL10n.tr("home.sync_button", languageCode: "ru"), "Синхронизировать")
+
+        XCTAssertEqual(TGL10n.tr("settings.language_row", languageCode: "en"), "App Language")
+        XCTAssertEqual(TGL10n.tr("settings.language_row", languageCode: "ru"), "Язык приложения")
+
+        XCTAssertEqual(TGL10n.tr("proxy.toggle_title", languageCode: "en"), "Enable Proxy")
+        XCTAssertEqual(TGL10n.tr("proxy.toggle_title", languageCode: "ru"), "Включить прокси")
+
+        // Regional codes and fallback normalization
+        XCTAssertEqual(TGL10n.tr("tab.settings", languageCode: "ru-RU"), "Настройки")
+        XCTAssertEqual(TGL10n.tr("tab.settings", languageCode: "en-GB"), "Settings")
+        XCTAssertEqual(TGL10n.tr("tab.settings", languageCode: "de-DE"), "Settings")
+
+        // Multi-argument %@ / %lld format strings on 64-bit platforms
+        let enProxy = TGL10n.tr("proxy.running", languageCode: "en", arguments: ["127.0.0.1", Int64(14430), Int64(3)])
+        XCTAssertEqual(enProxy, "Active (127.0.0.1:14430, conns: 3)")
+
+        let ruProxy = TGL10n.tr("proxy.running", languageCode: "ru", arguments: ["127.0.0.1", Int64(14430), Int64(3)])
+        XCTAssertEqual(ruProxy, "Активен (127.0.0.1:14430, соед.: 3)")
+
+        let enFlood = TGL10n.tr("error.flood_wait", languageCode: "en", arguments: [Int64(42)])
+        XCTAssertTrue(enFlood.contains("42"))
+        let ruFlood = TGL10n.tr("error.flood_wait", languageCode: "ru", arguments: [Int64(42)])
+        XCTAssertTrue(ruFlood.contains("42"))
+
+        let enPart = TGL10n.tr("upload.stage.uploading_part", languageCode: "en", arguments: [Int64(2), Int64(5)])
+        XCTAssertEqual(enPart, "Uploading part 2/5…")
+        let ruPart = TGL10n.tr("upload.stage.uploading_part", languageCode: "ru", arguments: [Int64(2), Int64(5)])
+        XCTAssertEqual(ruPart, "Загрузка части 2/5…")
+    }
 }

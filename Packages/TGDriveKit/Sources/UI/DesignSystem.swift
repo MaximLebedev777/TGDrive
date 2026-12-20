@@ -88,7 +88,7 @@ public struct PersistentProxyToggleBar: View {
                 }
 
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Включить прокси")
+                    Text(TGL10n.tr("proxy.toggle_title"))
                         .font(.subheadline.weight(.semibold))
                     Text(proxyManager.runtimeState.statusDescription)
                         .font(.caption)
@@ -122,7 +122,7 @@ public struct PersistentProxyToggleBar: View {
                     Image(systemName: "exclamationmark.triangle.fill")
                         .font(.caption)
                         .foregroundStyle(.red)
-                    Text("Прямое соединение заблокировано при активном прокси: \(error)")
+                    Text(TGL10n.tr("proxy.direct_blocked_banner", error))
                         .font(.caption2)
                         .foregroundStyle(.red)
                 }

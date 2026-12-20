@@ -88,7 +88,7 @@ public final class SyncEngine: ObservableObject {
             failedItems: progress.failedItems,
             skippedItems: progress.skippedItems,
             currentItemFilename: progress.currentItemFilename,
-            currentItemStage: "Пауза",
+            currentItemStage: TGL10n.tr("sync.stage.paused"),
             currentItemFraction: progress.currentItemFraction,
             uploadedBytes: progress.uploadedBytes,
             totalBytes: progress.totalBytes,
@@ -107,7 +107,7 @@ public final class SyncEngine: ObservableObject {
             failedItems: progress.failedItems,
             skippedItems: progress.skippedItems,
             currentItemFilename: progress.currentItemFilename,
-            currentItemStage: "Возобновление…",
+            currentItemStage: TGL10n.tr("sync.stage.resuming"),
             currentItemFraction: progress.currentItemFraction,
             uploadedBytes: progress.uploadedBytes,
             totalBytes: progress.totalBytes,
@@ -127,7 +127,7 @@ public final class SyncEngine: ObservableObject {
             failedItems: progress.failedItems,
             skippedItems: progress.skippedItems,
             currentItemFilename: nil,
-            currentItemStage: "Синхронизация остановлена",
+            currentItemStage: TGL10n.tr("sync.stage.stopped"),
             currentItemFraction: 0,
             uploadedBytes: progress.uploadedBytes,
             totalBytes: progress.totalBytes,
@@ -171,7 +171,7 @@ public final class SyncEngine: ObservableObject {
         progress = SyncProgressSnapshot(
             isRunning: true,
             isPaused: false,
-            currentItemStage: "Сканирование медиатеки…"
+            currentItemStage: TGL10n.tr("sync.stage.scanning")
         )
 
         let allAssets: [PhotoAssetDescriptor]
@@ -209,7 +209,7 @@ public final class SyncEngine: ObservableObject {
                 completedItems: 0,
                 failedItems: 0,
                 skippedItems: skipped,
-                currentItemStage: "Все медиафайлы уже синхронизированы",
+                currentItemStage: TGL10n.tr("sync.stage.all_synced"),
                 currentItemFraction: 1.0,
                 uploadedBytes: 0,
                 totalBytes: 0
@@ -224,7 +224,7 @@ public final class SyncEngine: ObservableObject {
             completedItems: 0,
             failedItems: 0,
             skippedItems: skipped,
-            currentItemStage: "Подготовка загрузки (\(pendingAssets.count))…",
+            currentItemStage: TGL10n.tr("sync.stage.preparing", Int64(pendingAssets.count)),
             totalBytes: totalBytes
         )
 
@@ -291,7 +291,7 @@ public final class SyncEngine: ObservableObject {
                         failedItems: failedCount,
                         skippedItems: skipped,
                         currentItemFilename: descriptor.originalFilename,
-                        currentItemStage: "Синхронизация фото…",
+                        currentItemStage: TGL10n.tr("sync.stage.syncing_photos"),
                         currentItemFraction: 0,
                         uploadedBytes: uploadedBytesSoFar,
                         totalBytes: totalBytes,
@@ -341,7 +341,7 @@ public final class SyncEngine: ObservableObject {
                 failedItems: failedCount,
                 skippedItems: skipped,
                 currentItemFilename: descriptor.originalFilename,
-                currentItemStage: "Синхронизация видео…",
+                currentItemStage: TGL10n.tr("sync.stage.syncing_videos"),
                 currentItemFraction: 0,
                 uploadedBytes: uploadedBytesSoFar,
                 totalBytes: totalBytes,
@@ -353,11 +353,11 @@ public final class SyncEngine: ObservableObject {
 
         let finishedStage: String
         if Task.isCancelled {
-            finishedStage = "Синхронизация остановлена"
+            finishedStage = TGL10n.tr("sync.stage.stopped")
         } else if failedCount > 0 {
-            finishedStage = "Завершено с ошибками (\(failedCount))"
+            finishedStage = TGL10n.tr("sync.stage.done_with_errors", Int64(failedCount))
         } else {
-            finishedStage = "Синхронизация завершена"
+            finishedStage = TGL10n.tr("sync.stage.done")
         }
 
         progress = SyncProgressSnapshot(
@@ -395,7 +395,7 @@ public final class SyncEngine: ObservableObject {
             )
             defer { SecureFileDeleter.delete(at: tempExportURL) }
 
-            updateActiveProgress(filename: descriptor.originalFilename, stage: "Экспорт оригинала из Photos…", fraction: 0.02)
+            updateActiveProgress(filename: descriptor.originalFilename, stage: TGL10n.tr("sync.stage.exporting_photos"), fraction: 0.02)
 
             let exported = try await photoLibrary.exportOriginalAsset(
                 localIdentifier: descriptor.localIdentifier,
@@ -405,7 +405,7 @@ public final class SyncEngine: ObservableObject {
                     Task { @MainActor in
                         self.updateActiveProgress(
                             filename: descriptor.originalFilename,
-                            stage: "Экспорт оригинала…",
+                            stage: TGL10n.tr("sync.stage.exporting"),
                             fraction: 0.02 + 0.13 * frac
                         )
                     }

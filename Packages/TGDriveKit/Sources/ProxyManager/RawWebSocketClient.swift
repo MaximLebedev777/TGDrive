@@ -126,7 +126,7 @@ public final class RawWebSocketClient: @unchecked Sendable {
             timer.setEventHandler { [weak self] in
                 if resumed.trySet() {
                     self?.connection.cancel()
-                    continuation.resume(throwing: TGDriveError.proxyRequiredButUnavailable("Тайм-аут подключения к WebSocket"))
+                    continuation.resume(throwing: TGDriveError.proxyRequiredButUnavailable(TGL10n.tr("proxy.ws_timeout")))
                 }
             }
             timer.resume()

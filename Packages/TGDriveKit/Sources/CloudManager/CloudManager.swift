@@ -53,7 +53,7 @@ public final class CloudManager: ObservableObject {
     /// 3. Connects automatically if 1 exists, asks user if multiple exist, or creates a new private channel if 0 exist.
     public func ensureCloudReady() async {
         guard let database else {
-            setupState = .failed("Локальная база метаданных не инициализирована.")
+            setupState = .failed(TGL10n.tr("error.local_db_uninitialized"))
             return
         }
 
