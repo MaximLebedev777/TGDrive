@@ -224,9 +224,10 @@ public final class RecoveryManager: ObservableObject {
                 accountKey: accountKey,
                 decryptionPassword: decryptionPassword,
                 onProgress: { [weak self] update in
+                    guard let self else { return }
                     Task { @MainActor in
-                        self?.restoreStage = update.stage
-                        self?.restoreFraction = update.fraction
+                        self.restoreStage = update.stage
+                        self.restoreFraction = update.fraction
                     }
                 }
             )

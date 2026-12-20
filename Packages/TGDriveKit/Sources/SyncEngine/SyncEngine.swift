@@ -401,8 +401,9 @@ public final class SyncEngine: ObservableObject {
                 localIdentifier: descriptor.localIdentifier,
                 to: tempExportURL,
                 progress: { [weak self] frac in
+                    guard let self else { return }
                     Task { @MainActor in
-                        self?.updateActiveProgress(
+                        self.updateActiveProgress(
                             filename: descriptor.originalFilename,
                             stage: "Экспорт оригинала…",
                             fraction: 0.02 + 0.13 * frac
@@ -429,8 +430,9 @@ public final class SyncEngine: ObservableObject {
                 accountKey: accountKey,
                 database: database,
                 onStage: { [weak self] update in
+                    guard let self else { return }
                     Task { @MainActor in
-                        self?.updateActiveProgress(
+                        self.updateActiveProgress(
                             filename: descriptor.originalFilename,
                             stage: update.stage,
                             fraction: 0.15 + 0.85 * update.fraction

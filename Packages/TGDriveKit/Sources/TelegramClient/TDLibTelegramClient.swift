@@ -407,8 +407,9 @@ public actor TDLibTelegramClient: TelegramClientProtocol {
         return try await withTaskCancellationHandler {
             try await self.registerDownloadWaiter(fileId: targetFileId, progress: progress)
         } onCancel: { [weak self] in
+            guard let self else { return }
             Task {
-                await self?.cancelDownload(fileId: targetFileId)
+                await self.cancelDownload(fileId: targetFileId)
             }
         }
     }

@@ -251,6 +251,7 @@ public actor LocalTGWSProxyServer {
                 let splitter = MTProtoMessageSplitter(transportProtocol: parsed.transportProtocol)
 
                 // Bidirectional streaming pump (client TCP <-> upstream Telegram WSS)
+                let serverRef = self
                 try await withThrowingTaskGroup(of: Void.self) { group in
                     // Uplink: TDLib local TCP -> decrypt(secret) -> encrypt(relay) -> split -> WSS binary frame
                     group.addTask {
@@ -268,8 +269,8 @@ public actor LocalTGWSProxyServer {
                             for frame in frames {
                                 try await ws.sendBinary(frame)
                             }
-                            if let self {
-                                await self.recordTraffic(up: Int64(chunk.count), down: 0)
+                            if let serverRef {
+                                await serverRef.recordTraffic(up: Int64(chunk.count), down: 0)
                             }
                         }
                     }
@@ -284,8 +285,8 @@ public actor LocalTGWSProxyServer {
                             let plain = try crypto.telegramDecrypt.update(wsData)
                             let reencrypted = try crypto.clientEncrypt.update(plain)
                             try await Self.writeToClient(connBox, data: reencrypted)
-                            if let self {
-                                await self.recordTraffic(up: 0, down: Int64(wsData.count))
+                            if let serverRef {
+                                await serverRef.recordTraffic(up: 0, down: Int64(wsData.count))
                             }
                         }
                     }

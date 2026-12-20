@@ -59,6 +59,7 @@ public final class AESCTRStream: @unchecked Sendable {
         }
 
         var output = Data(count: input.count)
+        let outputCapacity = output.count
         var moved = 0
         let status = input.withUnsafeBytes { inPtr in
             output.withUnsafeMutableBytes { outPtr in
@@ -67,7 +68,7 @@ public final class AESCTRStream: @unchecked Sendable {
                     inPtr.baseAddress,
                     input.count,
                     outPtr.baseAddress,
-                    output.count,
+                    outputCapacity,
                     &moved
                 )
             }
