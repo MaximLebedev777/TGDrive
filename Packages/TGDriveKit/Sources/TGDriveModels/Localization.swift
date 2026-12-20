@@ -28,9 +28,11 @@ public enum TGL10n {
     }
 
     /// Returns a formatted localized string for `key` in the active iOS app language.
+    /// Uses `locale: nil` so integer placeholders (`%lld`) such as TCP ports, Telegram error codes,
+    /// and message IDs never receive unwanted thousands grouping separators (e.g. `14,430`).
     public static func tr(_ key: String, _ args: CVarArg...) -> String {
         let format = tr(key, languageCode: currentLanguageCode)
-        return String(format: format, locale: Locale(identifier: currentLanguageCode), arguments: args)
+        return String(format: format, locale: nil, arguments: args)
     }
 
     /// Returns the localized string for `key` for an explicit language code ("en" or "ru").
@@ -47,7 +49,7 @@ public enum TGL10n {
     /// Returns a formatted localized string for an explicit language code ("en" or "ru").
     public static func tr(_ key: String, languageCode: String, arguments: [CVarArg]) -> String {
         let format = tr(key, languageCode: languageCode)
-        return String(format: format, locale: Locale(identifier: normalize(languageCode: languageCode)), arguments: arguments)
+        return String(format: format, locale: nil, arguments: arguments)
     }
 
     private static func normalize(languageCode: String) -> String {
